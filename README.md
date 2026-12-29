@@ -111,6 +111,12 @@ git config core.hooksPath tool/githooks
 They are a safety net on your machine, and CI repeats the check on every pull request. What is
 refused, and how to clear a false alarm, is at the top of `tool/check_no_secrets.sh`.
 
+To have the same check in every repository on your machine, including ones you create later, run
+`tool/install_global_guard.sh` once. In other projects it leaves out the rules that are only about
+Minute, such as the one on recordings, and it never runs code that came with a clone. A repository
+that sets its own `core.hooksPath`, as Husky does, is not reached, and neither is a commit made with
+`--no-verify`. What it changes, and how to remove it, is at the top of that script.
+
 Audio and on-device ML need a **physical device** — the iOS simulator is CPU-only and debug builds
 run the JIT, so neither tells you anything true about performance.
 

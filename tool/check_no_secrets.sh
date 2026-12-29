@@ -2,16 +2,25 @@
 # Fails when a file that must stay private is about to leave this machine:
 # signing keys, API keys, recordings, databases, model files, personal details.
 #
-# Usage: tool/check_no_secrets.sh [--staged]           what the next commit holds
-#        tool/check_no_secrets.sh --tree [<rev>]       every file at <rev> (HEAD)
-#        tool/check_no_secrets.sh --range <rev-list>…  what each commit in the
-#                                                      range adds or changes
+# Usage: tool/check_no_secrets.sh [--rules <set>] [<mode>]
+#   --staged            what the next commit holds; the default
+#   --tree [<rev>]      every file at <rev> (HEAD)
+#   --range <rev-list>… what each commit in the range adds or changes
+#   --push <remote>     the range a push sends, from what git tells a pre-push
+#                       hook on stdin
+#   --rules project     every rule here; the default
+#   --rules universal   only what is wrong in any repository: not the rules on
+#                       audio, databases, model files, docs/store and size,
+#                       which are Minute's own
 #
-# The hooks in tool/githooks run --staged and --range, CI runs --tree. A range
+# The hooks in tool/githooks run --staged and --push, CI runs --tree. A range
 # is read commit by commit because a key added in one commit and deleted in the
 # next is still in the history that gets pushed.
 #
-# Two checks need values this repository must not contain. They are read when
+# tool/install_global_guard.sh puts a copy of this script, with the universal
+# rules, in front of every commit and push on the machine.
+#
+# Some checks need values this repository must not contain. They are read when
 # the script runs, are never printed, and do nothing where the file is missing:
 #   ios/Flutter/Signing.xcconfig   the Apple team ID
 #   .git/info/private-strings      anything else of yours that must not appear:
@@ -20,9 +29,11 @@
 #                                  starts with # is a comment. Six characters
 #                                  or more: a shorter one turns up in a binary
 #                                  by chance.
+#   ~/.config/git/private-strings  the same, for every repository on this
+#                                  machine (or under $XDG_CONFIG_HOME)
 #
 # A false alarm in a text file is silenced by `secret-scan:allow` on the same
-# line, with the reason beside it. It does not silence the two private checks,
+# line, with the reason beside it. It does not silence these private checks,
 # and there is no marker for a binary.
 #
 # Binary files are searched for the same strings as text. A zip (also .aar,
@@ -32,6 +43,7 @@
 #
 # What it does not see:
 #   an archive inside an archive, such as classes.jar in an .aar
+#   what a submodule points at: it is a repository of its own
 #   other archives and compressions: 7z, xz, bzip2, zstd, a disk image, a zip
 #     with something in front of it, compressed parts of a PDF or a PNG
 #   what a picture shows, text in UTF-16, a key in base64 or cut in pieces
@@ -45,12 +57,23 @@ export LC_ALL=C
 
 max_bytes=$((5 * 1024 * 1024))
 
-cd "$(git rev-parse --show-toplevel)"
-private_strings="$(git rev-parse --git-path info/private-strings)"
-[[ $private_strings == /* ]] || private_strings="$PWD/$private_strings"
-
 work="$(mktemp -d "${TMPDIR:-/tmp}/check-no-secrets.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
+
+if [ "$(git rev-parse --is-bare-repository)" = true ]; then
+  # Git writes files out only where there is a working tree, so it gets one.
+  GIT_DIR="$(git rev-parse --absolute-git-dir)"
+  GIT_WORK_TREE="$work/tree"
+  export GIT_DIR GIT_WORK_TREE
+  mkdir "$GIT_WORK_TREE"
+  cd "$GIT_WORK_TREE"
+else
+  cd "$(git rev-parse --show-toplevel)"
+fi
+private_strings="$(git rev-parse --git-path info/private-strings)"
+[[ $private_strings == /* ]] || private_strings="$PWD/$private_strings"
+global_private_strings="${XDG_CONFIG_HOME:-${HOME:-}/.config}/git/private-strings"
+
 paths="$work/paths"       # what to check, NUL-separated
 files="$work/files"       # their content; an archive a.zip is unpacked in a.zip!
 hits="$work/hits"
@@ -64,6 +87,22 @@ report() { # path below $files, reason
   printf '%s: %s%s\n' "${1/!\//!}" "$2" "${commit:+ (commit $commit)}" >>"$findings"
 }
 
+# --- Rule sets ---------------------------------------------------------------
+
+# Names the checks that differ between the sets. Every other check is in both.
+use_rules() { # project or universal
+  name_checks="check_key_name"
+  file_checks=""
+  case "$1" in
+    universal) ;;
+    project)
+      name_checks+=" check_minute_name"
+      file_checks+=" check_size"
+      ;;
+    *) usage ;;
+  esac
+}
+
 # --- By name -----------------------------------------------------------------
 
 # No file tracked today matches a rule here, so there is no list of exceptions.
@@ -71,11 +110,19 @@ report() { # path below $files, reason
 # native/android/*.aar is a library, and the *.f16 vectors under
 # test/support/agent_eval were computed from invented recordings.
 check_name() { # path below $files
-  local path="$1" inside="${1#*!/}" name="${1##*/}"
+  local check
   shopt -s nocasematch
+  for check in $name_checks; do
+    "$check" "$1" "${1#*!/}" "${1##*/}"
+  done
+  shopt -u nocasematch
+}
+
+# Private in any repository.
+check_key_name() { # path below $files, path inside its archive, file name
+  local path="$1" inside="$2" name="$3"
   case "$inside" in
     signing_keys_android/*) report "$path" "is in the signing keys folder" ;;
-    docs/store/*) report "$path" "is a local store listing file" ;;
   esac
   case "$name" in
     *.jks | *.keystore | *.p12 | *.pfx | *.pem | *.key)
@@ -84,8 +131,21 @@ check_name() { # path below $files
       report "$path" "is an Apple provisioning profile" ;;
     key.properties) report "$path" "holds the Android signing passwords" ;;
     Signing.xcconfig) report "$path" "holds the Apple team ID" ;;
-    .env.example) ;;
+    # Templates, which hold no values, and direnv's script, which is meant to
+    # be committed. What they contain is still searched. .env.defaults is not
+    # here, because an app loads it: its values are real.
+    .env.example | .env.sample | .env.template | .env.dist | .envrc) ;;
     .env*) report "$path" "is an environment file" ;;
+  esac
+}
+
+# Fine elsewhere, but never in Minute.
+check_minute_name() { # as check_key_name
+  local path="$1" inside="$2" name="$3"
+  case "$inside" in
+    docs/store/*) report "$path" "is a local store listing file" ;;
+  esac
+  case "$name" in
     *.sqlite | *.sqlite3 | *.db | *-wal | *-shm)
       report "$path" "is a database, which may be somebody's archive" ;;
     *.wav | *.m4a | *.mp3 | *.ogg | *.opus | *.flac | *.aac)
@@ -93,7 +153,6 @@ check_name() { # path below $files
     *.onnx | *.gguf | *.litertlm | *.tflite | *.task | *.safetensors)
       report "$path" "is a model file; the app downloads those" ;;
   esac
-  shopt -u nocasematch
 }
 
 # --- By first bytes ----------------------------------------------------------
@@ -285,41 +344,46 @@ check_team_id() {
   check_private "the Apple team ID" "$team"
 }
 
-check_private_strings() {
+check_private_list() { # file, what to call an entry
   local value number=0
-  [ -f "$private_strings" ] || return 0
+  [ -f "$1" ] || return 0
   while IFS= read -r value || [ -n "$value" ]; do
     number=$((number + 1))
     value="${value%$'\r'}"
     [[ -z $value || $value == \#* ]] && continue
-    check_private "private string #$number" "$value"
-  done <"$private_strings"
+    check_private "$2 #$number" "$value"
+  done <"$1"
 }
 
 # --- What to check -----------------------------------------------------------
 
 # Checks the files named in $paths, with their content from the current index.
 check_paths() {
-  local path
+  local path check
   rm -rf "$files"
   mkdir "$files"
   # Symlinks become plain files that hold their target, so they are read too.
   git -c core.symlinks=false checkout-index -z --stdin --prefix="$files/" <"$paths"
   while IFS= read -r -d '' path; do
     if ! [ -f "$files/$path" ]; then
+      # A submodule is a commit ID, with no content of its own to read.
+      [[ "$(git --literal-pathspecs ls-files -s -- "$path")" == 160000* ]] && continue
       report "$path" "could not be read, so it was not checked"
       continue
     fi
     check_name "$path"
     check_header "$path"
-    check_size "$path"
+    for check in $file_checks; do
+      "$check" "$path"
+    done
     check_members "$path"
   done <"$paths"
   check_tokens
   check_signing_passwords
   check_home_paths
   check_team_id
-  check_private_strings
+  check_private_list "$private_strings" "private string"
+  check_private_list "$global_private_strings" "private string (global list)"
 }
 
 check_staged() {
@@ -335,30 +399,59 @@ check_tree() { # rev
 }
 
 check_range() { # rev-list arguments
-  local sha
+  local sha count
   export GIT_INDEX_FILE="$work/index"
   git rev-list "$@" >"$work/commits"
+  count="$(grep -c '' "$work/commits" || true)"
+  # Long enough to look like a push that hangs.
+  if ((count > 50)); then echo "Checking $count commits for secrets…" >&2; fi
   while IFS= read -r sha; do
     commit="${sha:0:9}"
     git read-tree "$sha"
     # -m compares a merge with each parent, --root the first commit with nothing.
+    # A file that differs from both parents is then named twice.
     git diff-tree -r -m --root --no-commit-id --name-only --no-renames \
-      --diff-filter=ACMT -z "$sha" >"$paths"
+      --diff-filter=ACMT -z "$sha" | sort -zu >"$paths"
     check_paths
   done <"$work/commits"
 }
 
+# Checks what the remote does not have yet. Git gives one line for each ref:
+# local ref, local commit, remote ref, remote commit.
+check_push() { # remote
+  local local_sha remote_sha new=() known=("--remotes=$1")
+  while read -r _ local_sha _ remote_sha; do
+    # All zeros is git's "nothing": a branch being deleted, or one that is new.
+    [[ $local_sha =~ ^0+$ ]] && continue
+    new+=("$local_sha")
+    # Not known here when somebody else pushed and nothing was fetched since.
+    if git cat-file -e "$remote_sha" 2>/dev/null; then
+      known+=("$remote_sha")
+    fi
+  done
+  [ ${#new[@]} -eq 0 ] || check_range "${new[@]}" --not "${known[@]}"
+}
+
 usage() {
-  echo "usage: $0 [--staged | --tree [<rev>] | --range <rev-list arguments>]" >&2
+  echo "usage: $0 [--rules project | universal]" \
+    "[--staged | --tree [<rev>] | --range <rev-list arguments> | --push <remote>]" >&2
   exit 2
 }
 
+rules=project
+if [ "${1:-}" = --rules ]; then
+  [ $# -ge 2 ] || usage
+  rules="$2"
+  shift 2
+fi
+use_rules "$rules"
 mode="${1:---staged}"
 [ $# -eq 0 ] || shift
 case "$mode" in
   --staged) [ $# -eq 0 ] || usage; check_staged ;;
   --tree) [ $# -le 1 ] || usage; check_tree "${1:-HEAD}" ;;
   --range) [ $# -ge 1 ] || usage; check_range "$@" ;;
+  --push) [ $# -eq 1 ] || usage; check_push "$1" ;;
   *) usage ;;
 esac
 
@@ -366,7 +459,7 @@ if [ -s "$findings" ]; then
   {
     echo "Refused: these must not be in the repository."
     sort -u "$findings" | sed 's/^/  /'
-    echo "Take them out (git restore --staged <path>; a commit that already holds one has to be rewritten). For a false alarm, see the top of tool/check_no_secrets.sh."
+    echo "Take them out (git restore --staged <path>; a commit that already holds one has to be rewritten). For a false alarm, see the top of $0."
   } >&2
   exit 1
 fi
