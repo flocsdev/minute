@@ -294,6 +294,27 @@ refused "the same as a new branch" \
 passes "a push of an older, clean commit" git push -q origin HEAD~2:refs/heads/new
 passes "deleting a remote branch" git push -q origin :new
 
+echo clean >again.txt
+git add again.txt
+git commit -qm "Add another clean file" --no-verify
+refused "one push of two branches, one of them clean" \
+  "upload-signing-key: $keystore (commit ${bad:0:9})" \
+  git push -q origin HEAD~3:refs/heads/new HEAD:refs/heads/newer
+
+echo "--- repositories of other shapes"
+git init -q "$work/part"
+git -C "$work/part" commit -qm "Start" --allow-empty
+git clone -q "$work/part" part 2>/dev/null
+git add part 2>/dev/null
+passes "a submodule" "${check[@]}"
+rm -rf part
+clear_stage
+git clone -q --bare . "$work/bare"
+cd "$work/bare"
+refused "the history of a bare repository" \
+  "upload-signing-key: $keystore (commit ${bad:0:9})" "$tool/check_no_secrets.sh" --range HEAD
+cd "$work/repo"
+
 if [ "$failed" -ne 0 ]; then
   echo "Some checks failed."
   exit 1

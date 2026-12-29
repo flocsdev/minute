@@ -1,16 +1,4 @@
 #!/usr/bin/env bash
 # Refuses a push whose commits hold something private, including one that a
 # later commit deleted again. See tool/check_no_secrets.sh.
-set -euo pipefail
-
-remote="$1"
-while read -r _ local_sha _ remote_sha; do
-  # All zeros is git's "nothing": a branch being deleted, or one that is new.
-  [[ $local_sha =~ ^0+$ ]] && continue
-  range=("$local_sha" --not "--remotes=$remote")
-  # Not known here when somebody else pushed and nothing was fetched since.
-  if git cat-file -e "$remote_sha" 2>/dev/null; then
-    range+=("$remote_sha")
-  fi
-  tool/check_no_secrets.sh --range "${range[@]}" </dev/null
-done
+exec tool/check_no_secrets.sh --push "$1"

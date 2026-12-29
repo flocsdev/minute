@@ -2,12 +2,14 @@
 # Fails when a file that must stay private is about to leave this machine:
 # signing keys, API keys, recordings, databases, model files, personal details.
 #
-# Usage: tool/check_no_secrets.sh [--staged]           what the next commit holds
-#        tool/check_no_secrets.sh --tree [<rev>]       every file at <rev> (HEAD)
-#        tool/check_no_secrets.sh --range <rev-list>…  what each commit in the
-#                                                      range adds or changes
+# Usage: tool/check_no_secrets.sh [<mode>]
+#   --staged            what the next commit holds; the default
+#   --tree [<rev>]      every file at <rev> (HEAD)
+#   --range <rev-list>… what each commit in the range adds or changes
+#   --push <remote>     the range a push sends, from what git tells a pre-push
+#                       hook on stdin
 #
-# The hooks in tool/githooks run --staged and --range, CI runs --tree. A range
+# The hooks in tool/githooks run --staged and --push, CI runs --tree. A range
 # is read commit by commit because a key added in one commit and deleted in the
 # next is still in the history that gets pushed.
 #
@@ -32,6 +34,7 @@
 #
 # What it does not see:
 #   an archive inside an archive, such as classes.jar in an .aar
+#   what a submodule points at: it is a repository of its own
 #   other archives and compressions: 7z, xz, bzip2, zstd, a disk image, a zip
 #     with something in front of it, compressed parts of a PDF or a PNG
 #   what a picture shows, text in UTF-16, a key in base64 or cut in pieces
@@ -45,12 +48,22 @@ export LC_ALL=C
 
 max_bytes=$((5 * 1024 * 1024))
 
-cd "$(git rev-parse --show-toplevel)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/check-no-secrets.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+
+if [ "$(git rev-parse --is-bare-repository)" = true ]; then
+  # Git writes files out only where there is a working tree, so it gets one.
+  GIT_DIR="$(git rev-parse --absolute-git-dir)"
+  GIT_WORK_TREE="$work/tree"
+  export GIT_DIR GIT_WORK_TREE
+  mkdir "$GIT_WORK_TREE"
+  cd "$GIT_WORK_TREE"
+else
+  cd "$(git rev-parse --show-toplevel)"
+fi
 private_strings="$(git rev-parse --git-path info/private-strings)"
 [[ $private_strings == /* ]] || private_strings="$PWD/$private_strings"
 
-work="$(mktemp -d "${TMPDIR:-/tmp}/check-no-secrets.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
 paths="$work/paths"       # what to check, NUL-separated
 files="$work/files"       # their content; an archive a.zip is unpacked in a.zip!
 hits="$work/hits"
@@ -307,6 +320,8 @@ check_paths() {
   git -c core.symlinks=false checkout-index -z --stdin --prefix="$files/" <"$paths"
   while IFS= read -r -d '' path; do
     if ! [ -f "$files/$path" ]; then
+      # A submodule is a commit ID, with no content of its own to read.
+      [[ "$(git --literal-pathspecs ls-files -s -- "$path")" == 160000* ]] && continue
       report "$path" "could not be read, so it was not checked"
       continue
     fi
@@ -335,9 +350,12 @@ check_tree() { # rev
 }
 
 check_range() { # rev-list arguments
-  local sha
+  local sha count
   export GIT_INDEX_FILE="$work/index"
   git rev-list "$@" >"$work/commits"
+  count="$(grep -c '' "$work/commits" || true)"
+  # Long enough to look like a push that hangs.
+  if ((count > 50)); then echo "Checking $count commits for secrets…" >&2; fi
   while IFS= read -r sha; do
     commit="${sha:0:9}"
     git read-tree "$sha"
@@ -348,8 +366,25 @@ check_range() { # rev-list arguments
   done <"$work/commits"
 }
 
+# Checks what the remote does not have yet. Git gives one line for each ref:
+# local ref, local commit, remote ref, remote commit.
+check_push() { # remote
+  local local_sha remote_sha new=() known=("--remotes=$1")
+  while read -r _ local_sha _ remote_sha; do
+    # All zeros is git's "nothing": a branch being deleted, or one that is new.
+    [[ $local_sha =~ ^0+$ ]] && continue
+    new+=("$local_sha")
+    # Not known here when somebody else pushed and nothing was fetched since.
+    if git cat-file -e "$remote_sha" 2>/dev/null; then
+      known+=("$remote_sha")
+    fi
+  done
+  [ ${#new[@]} -eq 0 ] || check_range "${new[@]}" --not "${known[@]}"
+}
+
 usage() {
-  echo "usage: $0 [--staged | --tree [<rev>] | --range <rev-list arguments>]" >&2
+  echo "usage: $0" \
+    "[--staged | --tree [<rev>] | --range <rev-list arguments> | --push <remote>]" >&2
   exit 2
 }
 
@@ -359,6 +394,7 @@ case "$mode" in
   --staged) [ $# -eq 0 ] || usage; check_staged ;;
   --tree) [ $# -le 1 ] || usage; check_tree "${1:-HEAD}" ;;
   --range) [ $# -ge 1 ] || usage; check_range "$@" ;;
+  --push) [ $# -eq 1 ] || usage; check_push "$1" ;;
   *) usage ;;
 esac
 
@@ -366,7 +402,7 @@ if [ -s "$findings" ]; then
   {
     echo "Refused: these must not be in the repository."
     sort -u "$findings" | sed 's/^/  /'
-    echo "Take them out (git restore --staged <path>; a commit that already holds one has to be rewritten). For a false alarm, see the top of tool/check_no_secrets.sh."
+    echo "Take them out (git restore --staged <path>; a commit that already holds one has to be rewritten). For a false alarm, see the top of $0."
   } >&2
   exit 1
 fi
