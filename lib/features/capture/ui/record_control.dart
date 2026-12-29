@@ -19,7 +19,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/result.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/motion.dart';
-import '../../../shared/system_settings.dart';
+import '../../../shared/outside.dart';
 import '../../../shared/widgets/record_bar.dart';
 import '../../../shared/widgets/surfaces.dart';
 import '../../settings/ui/models_screen.dart';

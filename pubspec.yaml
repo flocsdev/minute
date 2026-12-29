@@ -72,6 +72,9 @@ dependencies:
   # phone app, and downgrading wakelock_plus is not the trade — it is what
   # keeps the screen alive while recording.
   share_plus: ^13.3.1
+  # One page, opened in the user's own browser: Settings → Buy me a coffee. The
+  # app loads nothing itself. Called only by lib/shared/outside.dart.
+  url_launcher: ^6.3.3
   # The on-device language model runtime: LiteRT-LM, through flutter_edge_ai's
   # engine interface (docs/eng/16-litert-lm-plan.md). Only the engine is used.
   # Both packages can also download models; Minute never asks them to. Its own
@@ -94,6 +97,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  url_launcher_platform_interface: ^2.3.2 # stands in for the browser in tests
 
   build_runner: ^2.16.1 # 2.17 needs build 5, which drift_dev allows from 2.36
   drift_dev: ^2.35.1
