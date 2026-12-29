@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Proves each rule of tool/check_no_secrets.sh and both hooks, in a throwaway
-# repository. Every key here is made up, and put together while this runs, so
+# Proves each rule of tool/check_no_secrets.sh, both hooks, and the guard that
+# tool/install_global_guard.sh sets up for a whole machine, in throwaway
+# repositories and a throwaway home folder. Every key here is made up, and put together while this runs, so
 # that this file holds nothing the check would refuse.
 #
 # Usage: tool/check_no_secrets_test.sh
@@ -371,7 +372,7 @@ git commit -qam "Change the top"
 git checkout -q side
 printf '1\n2\n3\n4\nfive\n' >both.txt
 git commit -qam "Change the bottom"
-git merge -q -m "Merge" - 2>"$work/output"
+git merge -q -m "Merge" - >"$work/output" 2>&1
 passes "a merge of two changes to one file" "$tool/check_no_secrets.sh" --range HEAD
 cd "$work/repo"
 git init -q "$work/part"
@@ -386,6 +387,187 @@ cd "$work/bare"
 refused "the history of a bare repository" \
   "upload-signing-key: $keystore (commit ${bad:0:9})" "$tool/check_no_secrets.sh" --range HEAD
 cd "$work/repo"
+
+echo "--- the guard for the whole machine"
+guard_dir="$XDG_CONFIG_HOME/git/guard"
+hooks_path() { git config --global --get core.hooksPath; }
+says() { # what, words the last command must have printed
+  if grep -qF -- "$2" "$work/output"; then ok "says:    $1"; else fail "should say '$2': $1"; fi
+}
+holds() { # what, command that must succeed
+  local what="$1"
+  shift
+  : >"$work/output"
+  if "$@"; then ok "holds:   $what"; else fail "should hold: $what"; fi
+}
+own_hook() { # name; script on stdin
+  mkdir -p .git/hooks
+  cat >".git/hooks/$1"
+  chmod +x ".git/hooks/$1"
+}
+
+git config --global core.hooksPath "$work/elsewhere"
+if "$tool/install_global_guard.sh" >"$work/output" 2>&1; then
+  fail "should be refused: installing over another global core.hooksPath"
+else
+  ok "refused: installing over another global core.hooksPath"
+fi
+says "which folder is in the way" "$work/elsewhere"
+holds "nothing was installed or changed" \
+  test "$(hooks_path)" = "$work/elsewhere" -a ! -e "$guard_dir" -a ! -e "$global_list"
+git config --global --unset core.hooksPath
+
+passes "installing" "$tool/install_global_guard.sh"
+holds "git looks for hooks in the guard" test "$(hooks_path)" = "$guard_dir/hooks"
+holds "only its owner can read the private list" \
+  test "$(find "$global_list" -perm 600)" = "$global_list"
+printf '%s\n' "$private" >>"$global_list"
+echo old >"$work/old" && chmod u+w "$guard_dir/check_no_secrets.sh" &&
+  cp "$work/old" "$guard_dir/check_no_secrets.sh"
+passes "installing again" "$tool/install_global_guard.sh"
+holds "that refreshed the installed copy" \
+  cmp -s "$tool/check_no_secrets.sh" "$guard_dir/check_no_secrets.sh"
+holds "and kept the private list" grep -qxF "$private" "$global_list"
+
+git init -q "$work/new project"
+cd "$work/new project"
+printf '\xfe\xed\xfe\xed\x00\x00\x00\x02' | stage upload
+refused "a keystore in the first commit of a new repository" "upload: $keystore" git commit -qm "Start"
+says "how to go ahead anyway" "GUARD_SKIP=1 git commit"
+GUARD_SKIP=1 passes "the same commit with GUARD_SKIP=1" git commit -qm "Start"
+says "that the guard was skipped" "nothing was checked for secrets"
+bad="$(git rev-parse HEAD)"
+echo "key: sk-ant-""$(fake 40 a)" | stage notes.txt
+refused "a token" "notes.txt: contains an Anthropic API key, line 1" git commit -qm "Add notes"
+refused "a token, committed by path" \
+  "notes.txt: contains an Anthropic API key, line 1" git commit -qm "Add notes" notes.txt
+clear_stage
+echo "$private" | stage notes.txt
+refused "a string in the global list" \
+  "notes.txt: contains private string (global list) #$(grep -nxF "$private" "$global_list" | cut -d : -f 1), line 1" \
+  git commit -qm "Add notes"
+clear_stage
+echo x | stage sounds/click.wav
+echo x | stage fixtures/test.sqlite
+passes "a sound and a database, which are Minute's rules" git commit -qm "Add a sound"
+git init -q --bare "$work/new remote"
+git remote add origin "$work/new remote"
+refused "a push with the keystore in its history" \
+  "upload: $keystore (commit ${bad:0:9})" git push -q origin HEAD:main
+says "how to push anyway" "GUARD_SKIP=1 git push"
+GUARD_SKIP=1 passes "the same push with GUARD_SKIP=1" git push -q origin HEAD:main
+passes "a push of nothing new" git push -q origin HEAD:main
+git worktree add -q "$work/linked" -b linked
+cd "$work/linked"
+echo x | stage server.key
+refused "a key in a linked worktree" \
+  "server.key: is a keystore, certificate or key by its name" git commit -qm "Add a key"
+clear_stage
+
+echo "--- a repository's own hooks behind that guard"
+cd "$work/new project"
+own_hook pre-commit <<'HOOK'
+#!/bin/sh
+echo "own pre-commit"
+test ! -e stop-commit
+HOOK
+own_hook commit-msg <<'HOOK'
+#!/bin/sh
+echo "own commit-msg: $(cat "$1")"
+grep -q good "$1"
+HOOK
+own_hook pre-push <<HOOK
+#!/bin/sh
+echo "own pre-push: \$1 \$2"
+cat >"$work/pushed"
+exit 3
+HOOK
+printf '#!/bin/sh\nexit 1\n' >.git/hooks/post-merge
+echo one | stage one.txt
+passes "a commit that both allow" git commit -m "A good message"
+says "its pre-commit ran" "own pre-commit"
+says "its commit-msg ran, with its argument" "own commit-msg: A good message"
+echo two | stage two.txt
+if git commit -m "Another" >"$work/output" 2>&1; then
+  fail "should be refused: a message its commit-msg refuses"
+else
+  ok "refused: a message its commit-msg refuses"
+fi
+touch stop-commit
+if GUARD_SKIP=1 git commit -m "A good message" >"$work/output" 2>&1; then
+  fail "should be refused: a commit its pre-commit refuses, with GUARD_SKIP=1"
+else
+  ok "refused: a commit its pre-commit refuses, with GUARD_SKIP=1"
+fi
+rm stop-commit
+git -C "$work/linked" merge -q HEAD >"$work/output" 2>&1
+cd "$work/linked"
+echo x | stage three.txt
+passes "a commit in a linked worktree" git commit -m "A good message"
+says "it runs the hooks of the main one" "own pre-commit"
+cd "$work/new project"
+git reset -q
+git branch -q side HEAD~1
+printf 'refs/heads/side %s refs/heads/side %s\nHEAD %s refs/heads/next %s\n' \
+  "$(git rev-parse side)" "$(fake 40 0)" "$(git rev-parse HEAD)" "$(fake 40 0)" >"$work/expected"
+if git push origin side HEAD:refs/heads/next >"$work/output" 2>&1; then
+  fail "should be refused: a push its pre-push refuses"
+else
+  ok "refused: a push its pre-push refuses"
+fi
+says "its pre-push got the arguments" "own pre-push: origin $work/new remote"
+holds "its pre-push got what git writes to it" cmp -s "$work/expected" "$work/pushed"
+rm .git/hooks/pre-push
+chmod -x .git/hooks/pre-commit .git/hooks/commit-msg
+git add two.txt
+passes "a commit past hooks that are not executable" git commit -qm "Another"
+
+printf '#!/bin/sh\ncat >"%s"\n' "$work/received" >"$work/new remote/hooks/post-receive"
+chmod +x "$work/new remote/hooks/post-receive"
+passes "a push to a local bare repository" git push -q origin side
+holds "its post-receive ran" grep -q refs/heads/side "$work/received"
+git clone -q . "$work/deployed"
+git -C "$work/deployed" config receive.denyCurrentBranch updateInstead
+echo four | stage four.txt
+git commit -qm "Add four"
+passes "a push into a checked-out branch" git push -q "$work/deployed" HEAD
+holds "git still updates that checkout" test -f "$work/deployed/four.txt"
+
+echo "--- a repository with a guard of its own"
+mkdir tool
+cp "$tool/check_no_secrets.sh" tool/
+git add tool
+passes "adding the guard" git commit -qm "Add a guard"
+echo x | stage meeting.wav
+refused "a recording, by the project's rules" \
+  "meeting.wav: is audio, which may be somebody's recording" git commit -qm "Add a recording"
+clear_stage
+printf '#!/bin/sh\ncat >/dev/null\necho "own guard: $*"\n' >tool/check_no_secrets.sh
+echo five | stage five.txt
+passes "a commit it allows" git commit -m "Add five"
+says "it was asked" "own guard: --staged"
+passes "a push it allows" git push origin HEAD:five
+says "it was asked" "own guard: --push origin"
+git checkout -q -- tool
+mkdir tool/githooks
+printf '#!/bin/sh\necho "local hooksPath"\n' >tool/githooks/pre-commit
+chmod +x tool/githooks/pre-commit
+git config core.hooksPath tool/githooks
+echo x | stage meeting.wav
+passes "a repository with its own core.hooksPath is out of reach" git commit -m "Add a recording"
+says "only its own hook ran" "local hooksPath"
+
+echo "--- uninstalling"
+git config --global core.hooksPath "$work/elsewhere"
+passes "uninstalling when core.hooksPath has moved on" "$tool/install_global_guard.sh" --uninstall
+holds "it left that alone" test "$(hooks_path)" = "$work/elsewhere"
+git config --global --unset core.hooksPath
+passes "installing once more" "$tool/install_global_guard.sh"
+passes "uninstalling" "$tool/install_global_guard.sh" --uninstall
+holds "core.hooksPath is not set" test -z "$(hooks_path)"
+holds "the guard is gone and the private list is not" \
+  test ! -e "$guard_dir" -a -f "$global_list"
+passes "uninstalling when nothing is installed" "$tool/install_global_guard.sh" --uninstall
 
 if [ "$failed" -ne 0 ]; then
   echo "Some checks failed."

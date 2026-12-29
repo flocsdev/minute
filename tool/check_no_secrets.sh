@@ -17,6 +17,9 @@
 # is read commit by commit because a key added in one commit and deleted in the
 # next is still in the history that gets pushed.
 #
+# tool/install_global_guard.sh puts a copy of this script, with the universal
+# rules, in front of every commit and push on the machine.
+#
 # Some checks need values this repository must not contain. They are read when
 # the script runs, are never printed, and do nothing where the file is missing:
 #   ios/Flutter/Signing.xcconfig   the Apple team ID
