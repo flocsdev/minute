@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what Android draws outside the app. Everything else is in Dart. -->
+    <string name="record">Record</string>
+    <string name="recording">Recording</string>
+    <string name="paused">Paused</string>
+    <string name="shortcut_record_long">Record a conversation</string>
+    <string name="widget_about">Start recording a conversation</string>
+    <!-- Spoken for the widget, as the record bar in the app says it. -->
+    <string name="record_description">Record. Opens Minute and starts recording</string>
+    <string name="recording_description">Recording. Opens the recording screen</string>
+    <string name="paused_description">Recording paused. Opens the recording screen</string>
+</resources>

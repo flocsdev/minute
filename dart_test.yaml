@@ -1,0 +1,4 @@
+# Tags a test can carry. `speed` marks a test that measures real throughput on
+# this machine; CI runs with `--exclude-tags speed` (.github/workflows/ci.yml).
+tags:
+  speed:

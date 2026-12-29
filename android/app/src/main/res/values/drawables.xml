@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The status-bar icons of the two notifications a model download can post,
+         under the names background_downloader gives its own. An app's resource
+         replaces a library's of the same name, which is the way the package
+         documents: it takes no icon from Dart. -->
+    <item name="outline_file_download_24" type="drawable">@drawable/ic_notification</item>
+    <item name="outline_error_outline_24" type="drawable">@drawable/ic_notification</item>
+</resources>

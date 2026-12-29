@@ -1,0 +1,60 @@
+import 'tables/notes.dart';
+import 'tables/recordings.dart';
+import 'tables/transcript_segments.dart';
+
+-- Search by meaning's work queue, kept honest by the database.
+--
+-- `recordings.embedded_at` says a recording's passages are current. Anything
+-- that changes what those passages would say sets it back to NULL, here,
+-- rather than in each Dart path that edits text: cleanup, re-cleaning, a
+-- re-transcription, a summary written or rewritten, a rename. A path that
+-- forgot would leave search answering from words the transcript no longer
+-- contains, and nothing would say so
+-- (docs/eng/11-semantic-search-plan.md §2, step 2).
+--
+-- Speaker changes do not re-queue: names are deliberately not embedded.
+-- The `embedded_at IS NOT NULL` guard keeps the triggers from rewriting a row
+-- that is already owed — cleanup updates segments one at a time during a
+-- recording, and each of those would otherwise be a write to `recordings`.
+
+CREATE TRIGGER embed_segments_ai AFTER INSERT ON transcript_segments BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = new.recording_id AND embedded_at IS NOT NULL;
+END;
+
+CREATE TRIGGER embed_segments_ad AFTER DELETE ON transcript_segments BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = old.recording_id AND embedded_at IS NOT NULL;
+END;
+
+CREATE TRIGGER embed_segments_au
+AFTER UPDATE OF raw_text, cleaned_text ON transcript_segments BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = new.recording_id AND embedded_at IS NOT NULL;
+END;
+
+CREATE TRIGGER embed_notes_ai AFTER INSERT ON notes
+WHEN new.recording_id IS NOT NULL BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = new.recording_id AND embedded_at IS NOT NULL;
+END;
+
+CREATE TRIGGER embed_notes_ad AFTER DELETE ON notes
+WHEN old.recording_id IS NOT NULL BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = old.recording_id AND embedded_at IS NOT NULL;
+END;
+
+CREATE TRIGGER embed_notes_au AFTER UPDATE OF title, body ON notes
+WHEN new.recording_id IS NOT NULL BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = new.recording_id AND embedded_at IS NOT NULL;
+END;
+
+-- The title fills the document prompt's title slot, so a rename changes
+-- every passage's vector.
+CREATE TRIGGER embed_recordings_title AFTER UPDATE OF title ON recordings
+BEGIN
+  UPDATE recordings SET embedded_at = NULL
+  WHERE id = new.id AND embedded_at IS NOT NULL;
+END;

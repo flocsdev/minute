@@ -1,0 +1,22 @@
+Minute
+Copyright 2026 flocsdev
+
+This product includes work by others. THIRD_PARTY_NOTICES.md lists all of it,
+with the licence of each and of every model the app can download.
+
+Bundled in the app:
+
+- sherpa-onnx, by the k2-fsa project. Apache License 2.0.
+- LiteRT-LM, by Google. Apache License 2.0.
+- ONNX Runtime. Copyright (c) Microsoft Corporation. MIT License.
+- llama.cpp. Copyright (c) 2023-2026 The ggml authors. MIT License.
+- Instrument Sans. Copyright 2022 The Instrument Sans Project Authors
+  (https://github.com/Instrument/instrument-sans). SIL Open Font License 1.1.
+- JetBrains Mono. Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono). SIL Open Font License 1.1.
+- Material Icons, by Google. Apache License 2.0.
+
+Translated from:
+
+- Ghost Pepper, by Matt Hartman (https://github.com/matthartman/ghost-pepper).
+  MIT License, per its README.

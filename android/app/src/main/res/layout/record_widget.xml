@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Record control in one cell: the mark over the word. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/record_widget_panel"
+    android:clipToOutline="true"
+    android:contentDescription="@string/record_description"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="4dp"
+    tools:targetApi="31">
+
+    <ImageView
+        android:id="@+id/mark"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="@null"
+        android:src="@drawable/record_mark" />
+
+    <TextView
+        android:id="@+id/word"
+        style="@style/RecordWidgetWord.Compact"
+        android:layout_width="match_parent"
+        android:layout_height="20sp"
+        android:text="@string/record" />
+
+    <TextView
+        android:id="@+id/word_live"
+        style="@style/RecordWidgetWord.Compact"
+        android:layout_width="match_parent"
+        android:layout_height="20sp"
+        android:text="@string/recording"
+        android:textColor="@color/minute_on_bright"
+        android:visibility="gone" />
+</LinearLayout>

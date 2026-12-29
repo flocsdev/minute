@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two cells or more: the mark beside the word, as on the record bar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/record_widget_panel"
+    android:clipToOutline="true"
+    android:contentDescription="@string/record_description"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    tools:targetApi="31">
+
+    <ImageView
+        android:id="@+id/mark"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:layout_marginEnd="12dp"
+        android:contentDescription="@null"
+        android:src="@drawable/record_mark" />
+
+    <TextView
+        android:id="@+id/word"
+        style="@style/RecordWidgetWord"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/record" />
+
+    <TextView
+        android:id="@+id/word_live"
+        style="@style/RecordWidgetWord"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/recording"
+        android:textColor="@color/minute_on_bright"
+        android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,141 @@
+name: minute
+description: "Record a conversation. Keep it, on your phone."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  # A floor, not a pin. It was once held below 3.13 because the analyzer that
+  # drift_dev resolved to rejected newer language versions; with drift_dev 2.36
+  # codegen also runs at ^3.14.0 (checked 2026-12-25). See docs/eng/01-toolchain.md §1.
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # state + navigation
+  # Riverpod providers are HAND-WRITTEN: riverpod_generator / riverpod_lint / custom_lint
+  # cannot co-resolve with drift_dev. See docs/eng/01-toolchain.md §2.
+  flutter_riverpod: ^3.3.2
+  go_router: ^18.1.1
+
+  # data
+  drift: ^2.35.2
+  sqlite3: ^3.7.1 # build hooks; FTS5 compiled in by default
+  path: ^1.9.0
+  path_provider: ^2.1.6
+
+  # on-device ML
+  # 2.0.4 since 2026-12-26: same speed and memory as 1.13.8 on the S23, measured
+  # back to back. The floor still matters: the provider-config file that turns
+  # onnxruntime's memory arena off (docs/eng/12-native-asr-runtime-plan.md)
+  # must not resolve away, and Moonshine v2 needs the 1.13.8 silence fix.
+  sherpa_onnx: ^2.0.4 # ASR + VAD + speaker embeddings + diarization
+  # llama.cpp b10182 sits before two CPU regressions reported on the reference
+  # device's SoC (Snapdragon 8 Gen 2, Qwen3.5 2B Q4_K_M): decode -8% from
+  # b10333, prefill -13% from b10369, closed upstream unfixed
+  # (ggml-org/llama.cpp#26957). A bump past either needs the S23 measured first.
+  # dev.13 (b13023) is past both and changes nothing the embedder uses, so it
+  # was left out on 2026-12-26.
+  llama_cpp_dart: 0.9.0-dev.12 # EXACT pin — pre-1.0, the API will break
+
+  # audio + lifecycle
+  record: ^7.2.0 # 7.2 pauses by default when the input device goes; audio_source.dart asks for follow
+  flutter_foreground_task: ^11.0.3
+  audio_session: ^0.2.4 # observe while recording; configure only for playback (P8)
+  # Playback of a recording's own audio, from a local file. Its localhost proxy
+  # serves only stream/header sources, which nothing here uses — a file plays
+  # straight from disk (docs/eng/13-capture-quality-plan.md §1).
+  just_audio: ^0.10.6
+  permission_handler: ^13.0.2
+  wakelock_plus: ^1.8.1
+
+  # infrastructure
+  dio: ^5.11.1 # Ask's online routes only
+  # Model downloads, through the OS: background URLSession on iOS, WorkManager
+  # (user-initiated data transfer on Android 14+) on Android. They keep going
+  # with the screen locked and never route a byte through Dart. Already in the
+  # build as a dependency of flutter_edge_ai, so direct use adds no native code.
+  # See docs/decisions.md M10.
+  background_downloader: ^9.6.4
+  flutter_secure_storage: ^11.2.0
+  # App lock: the phone's own unlock, and nothing of its own to remember. On
+  # Android it needs MainActivity to be a FragmentActivity. The second line is
+  # the same plugin, named to give Android's prompt a title that says what for.
+  local_auth: ^3.0.4
+  local_auth_android: ^2.4.0
+  crypto: ^3.0.6 # SHA-256 model verification
+  # Export only, and >=13 is load-bearing rather than "latest": every earlier
+  # version pins win32 ^5.5.3, which cannot co-resolve with wakelock_plus'
+  # win32 ^6.0.1. A Windows-only transitive dependency decides this for a
+  # phone app, and downgrading wakelock_plus is not the trade — it is what
+  # keeps the screen alive while recording.
+  share_plus: ^13.3.1
+  # The on-device language model runtime: LiteRT-LM, through flutter_edge_ai's
+  # engine interface (docs/eng/16-litert-lm-plan.md). Only the engine is used.
+  # Both packages can also download models; Minute never asks them to. Its own
+  # downloader fetches, checks and deletes every file.
+  flutter_edge_ai: 2.9.6
+  flutter_edge_ai_litertlm: 1.25.2
+  collection: ^1.19.0
+  intl: ^0.20.0
+  # Backups only: XChaCha20-Poly1305 and Argon2id, in pure Dart, so there is
+  # nothing native to audit and no platform cipher to differ. Its AES-256-GCM
+  # is half as fast (docs/decisions.md D15).
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # Device gates (docs/eng/07-testing.md §3) are measurements taken on a
+  # physical device, and this is what runs them there. An SDK package, so it
+  # pins no analyzer version and cannot join the conflict set in §2.
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  build_runner: ^2.16.1 # 2.17 needs build 5, which drift_dev allows from 2.36
+  drift_dev: ^2.35.1
+  json_annotation: ^4.9.0
+  json_serializable: ^6.15.2
+
+flutter:
+  uses-material-design: true
+  # Pinned here, not left to each machine's `flutter config`. llama_cpp_dart
+  # reaches iOS only as a SwiftPM binary target and has no podspec, so a
+  # machine with SwiftPM off falls back to CocoaPods, builds green, and fails
+  # at runtime on missing llama symbols.
+  config:
+    enable-swift-package-manager: true
+  # Licence texts of what the app bundles and no package declares, for
+  # Settings → Licences (lib/features/settings/licences.dart).
+  assets:
+    - assets/licenses/
+  # Two families, both variable, both from google/fonts.
+  #   JetBrains Mono — every reading: timecodes, durations, byte counts, and the
+  #                    small machine labels.
+  #   Instrument Sans — titles, names, controls and transcript body.
+  fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+        - asset: assets/fonts/JetBrainsMono-Italic-Variable.ttf
+          style: italic
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans-Variable.ttf
+        - asset: assets/fonts/InstrumentSans-Italic-Variable.ttf
+          style: italic
+
+# llama_cpp_dart's Android CPU libraries, rebuilt for ARMv8.2 + dotprod from the
+# same llama.cpp commit (tool/build_llama_aar.sh). The bundled AAR is baseline
+# ARMv8 — no `sdot` at all — and measured 2.6× slower at prefill on the same
+# cores. This *replaces* the bundled AAR in the package's build hook; it does
+# not add a second copy. Rebuild it on every llama_cpp_dart bump, and keep
+# `cpuSupportsNativeLlama` (native_runtime.dart) with it: a CPU without dotprod
+# would SIGILL on this build.
+hooks:
+  user_defines:
+    llama_cpp_dart:
+      android_aar: native/android/llama-cpp-dart-dotprod.aar

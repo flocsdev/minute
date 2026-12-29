@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Refuses a commit that holds something private. See tool/check_no_secrets.sh.
+exec tool/check_no_secrets.sh --staged

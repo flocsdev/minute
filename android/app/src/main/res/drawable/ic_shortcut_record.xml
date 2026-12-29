@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Record button of the app as a launcher icon: its dot, on `bright`. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/minute_bright" />
+    <foreground android:drawable="@drawable/ic_shortcut_record_foreground" />
+</adaptive-icon>

@@ -1,0 +1,158 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Capture. See docs/eng/04-audio-capture.md §3 for the runtime rules that go
+         with these — in particular, the foreground service must be started while the
+         app is in the foreground, and POST_NOTIFICATIONS must already be granted. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Post-processing after Stop: cleanup, deferred transcription and the summary.
+         Without a foreground service Android 14+ freezes the app ten seconds after the
+         user leaves it, and the summary stops mid-generation. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Names from calendar, off until it is turned on in Settings, which is when
+         this is asked for. Reading only: see Calendar.kt. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- App lock: raises the phone's own unlock prompt. Minute never sees a
+         fingerprint, a face or a PIN, only whether it was right. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Model downloads, and the online model for Ask if somebody set one up:
+         Anthropic, OpenAI, OpenRouter, or a server of their own. Nothing else talks
+         to the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- No cloud backup. Auto Backup would copy the app's files, transcripts
+         included, to the owner's Google account, and Minute says nothing leaves
+         the phone.
+
+         No cleartext, which holds for native code: the downloader and the plugins.
+         Dart's own sockets do not read this, so a model server on somebody's own
+         computer still answers over plain HTTP, and refusalFor in
+         lib/core/llm/openai_compatible/server_address.dart decides which may. -->
+    <application
+        android:allowBackup="false"
+        android:label="Minute"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="false">
+        <!-- singleTask, because there is one engine to an activity. A share sheet
+             asks for a new task, and with singleTop that is a second copy of the
+             app in one process: two recognisers, two language models, and queues
+             that do not know of each other. What it costs: the icon, pressed while
+             a file picker is open, closes the picker. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <meta-data
+              android:name="android.app.shortcuts"
+              android:resource="@xml/shortcuts"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Import: audio shared from another app (Recorder, WhatsApp, Files).
+                 Audio only — claiming video/* would put Minute in the share sheet
+                 of every gallery video. The picker accepts video; see
+                 docs/eng/10-import-export.md §1. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="audio/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="audio/*"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Record from outside the app: the launcher shortcut, the Quick Settings
+             tile and the widget (QuickStart.kt, docs/eng/04-audio-capture.md §7).
+             All three open RecordActivity, which opens MainActivity and is gone.
+             It has a task of its own because the launcher clears the task a static
+             shortcut opens into, and it is not exported because it can start a
+             recording. -->
+        <activity
+            android:name=".RecordActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <service
+            android:name=".RecordTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_record"
+            android:label="@string/record"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".RecordWidgetProvider"
+            android:exported="false"
+            android:label="@string/record">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/record_widget" />
+        </receiver>
+
+        <!-- Keeps the process alive so recording survives backgrounding and screen
+             lock, and so the processing after Stop finishes when the user leaves.
+             The recorder itself stays in the root isolate; this service exists only
+             to hold the exemptions for the process: `microphone` while recording,
+             `dataSync` while processing (ForegroundServiceHost picks per claim).
+             The class name is fixed by flutter_foreground_task — do not rename it. -->
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="microphone|dataSync"
+            android:exported="false" />
+
+        <!-- The status-bar icon of that service's notification, looked up by this
+             name from foreground_service_host.dart. Given no icon, the plugin
+             takes the launcher's, which is opaque and would be drawn as a blank
+             shape. -->
+        <meta-data
+            android:name="dev.flocs.minute.notification_icon"
+            android:resource="@drawable/ic_notification" />
+
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

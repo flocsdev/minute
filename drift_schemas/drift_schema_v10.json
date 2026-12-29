@@ -1,0 +1,3594 @@
+{
+  "_meta": {
+    "description": "This file contains a serialized version of schema entities for drift.",
+    "version": "1.3.0"
+  },
+  "options": {
+    "store_date_time_values_as_text": false
+  },
+  "entities": [
+    {
+      "id": 0,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "recordings",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "uuid",
+            "getter_name": "uuid",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "UNIQUE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "UNIQUE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "title",
+            "getter_name": "title",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "started_at",
+            "getter_name": "startedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ended_at",
+            "getter_name": "endedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "duration_ms",
+            "getter_name": "durationMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<RecordingKind>(RecordingKind.values)",
+              "dart_type_name": "RecordingKind"
+            }
+          },
+          {
+            "name": "audio_path",
+            "getter_name": "audioPath",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "audio_bytes",
+            "getter_name": "audioBytes",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "audio_retained",
+            "getter_name": "audioRetained",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"audio_retained\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"audio_retained\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "asr_model_id",
+            "getter_name": "asrModelId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "llm_model_id",
+            "getter_name": "llmModelId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "effective_sample_rate",
+            "getter_name": "effectiveSampleRate",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "state",
+            "getter_name": "state",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<RecordingLifecycle>(RecordingLifecycle.values)",
+              "dart_type_name": "RecordingLifecycle"
+            }
+          },
+          {
+            "name": "error_message",
+            "getter_name": "errorMessage",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "indexed_at",
+            "getter_name": "indexedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "summary_pending_since",
+            "getter_name": "summaryPendingSince",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "summary_attempts",
+            "getter_name": "summaryAttempts",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "imported_from",
+            "getter_name": "importedFrom",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "embedded_at",
+            "getter_name": "embeddedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "deleted_at",
+            "getter_name": "deletedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 1,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "speakers",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "uuid",
+            "getter_name": "uuid",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "UNIQUE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "UNIQUE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "display_name",
+            "getter_name": "displayName",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "is_self",
+            "getter_name": "isSelf",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"is_self\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"is_self\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "update_count",
+            "getter_name": "updateCount",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "embedding",
+            "getter_name": "embedding",
+            "moor_type": "blob",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "embedding_dim",
+            "getter_name": "embeddingDim",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "embedding_model_id",
+            "getter_name": "embeddingModelId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "last_seen_at",
+            "getter_name": "lastSeenAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 2,
+      "references": [
+        0,
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "transcript_segments",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "recording_id",
+            "getter_name": "recordingId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES recordings (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES recordings (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recordings",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "idx",
+            "getter_name": "idx",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "start_ms",
+            "getter_name": "startMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "end_ms",
+            "getter_name": "endMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "raw_text",
+            "getter_name": "rawText",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "cleaned_text",
+            "getter_name": "cleanedText",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "speaker_id",
+            "getter_name": "speakerId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES speakers (id) ON DELETE SET NULL",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES speakers (id) ON DELETE SET NULL"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "speakers",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "setNull"
+                }
+              }
+            ]
+          },
+          {
+            "name": "confidence",
+            "getter_name": "confidence",
+            "moor_type": "double",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "is_gap",
+            "getter_name": "isGap",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"is_gap\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"is_gap\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "source",
+            "getter_name": "source",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<SegmentSource>(SegmentSource.values)",
+              "dart_type_name": "SegmentSource"
+            }
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 3,
+      "references": [
+        2,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          0
+        ],
+        "name": "embed_segments_ai",
+        "sql": "CREATE TRIGGER embed_segments_ai AFTER INSERT ON transcript_segments BEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = new.recording_id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 4,
+      "references": [
+        2,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          0
+        ],
+        "name": "embed_segments_ad",
+        "sql": "CREATE TRIGGER embed_segments_ad AFTER DELETE ON transcript_segments BEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = old.recording_id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 5,
+      "references": [
+        2,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          0
+        ],
+        "name": "embed_segments_au",
+        "sql": "CREATE TRIGGER embed_segments_au\nAFTER UPDATE OF raw_text, cleaned_text ON transcript_segments BEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = new.recording_id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 6,
+      "references": [
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "notes",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "uuid",
+            "getter_name": "uuid",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "UNIQUE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "UNIQUE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "recording_id",
+            "getter_name": "recordingId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES recordings (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES recordings (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recordings",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "title",
+            "getter_name": "title",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<NoteKind>(NoteKind.values)",
+              "dart_type_name": "NoteKind"
+            }
+          },
+          {
+            "name": "generated_by",
+            "getter_name": "generatedBy",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "generated_at",
+            "getter_name": "generatedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 7,
+      "references": [
+        6,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 6,
+        "references_in_body": [
+          6,
+          0
+        ],
+        "name": "embed_notes_ai",
+        "sql": "CREATE TRIGGER embed_notes_ai AFTER INSERT ON notes\nWHEN new.recording_id IS NOT NULL BEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = new.recording_id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 8,
+      "references": [
+        6,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 6,
+        "references_in_body": [
+          6,
+          0
+        ],
+        "name": "embed_notes_ad",
+        "sql": "CREATE TRIGGER embed_notes_ad AFTER DELETE ON notes\nWHEN old.recording_id IS NOT NULL BEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = old.recording_id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 9,
+      "references": [
+        6,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 6,
+        "references_in_body": [
+          6,
+          0
+        ],
+        "name": "embed_notes_au",
+        "sql": "CREATE TRIGGER embed_notes_au AFTER UPDATE OF title, body ON notes\nWHEN new.recording_id IS NOT NULL BEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = new.recording_id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 10,
+      "references": [
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 0,
+        "references_in_body": [
+          0
+        ],
+        "name": "embed_recordings_title",
+        "sql": "CREATE TRIGGER embed_recordings_title AFTER UPDATE OF title ON recordings\nBEGIN\n  UPDATE recordings SET embedded_at = NULL\n  WHERE id = new.id AND embedded_at IS NOT NULL;\nEND;"
+      }
+    },
+    {
+      "id": 11,
+      "references": [
+        2
+      ],
+      "type": "index",
+      "data": {
+        "on": 2,
+        "name": "segments_recording_idx",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "recording_id",
+            "order_by": null
+          },
+          {
+            "column": "idx",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "references": [
+        2
+      ],
+      "type": "index",
+      "data": {
+        "on": 2,
+        "name": "segments_recording_start",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "recording_id",
+            "order_by": null
+          },
+          {
+            "column": "start_ms",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "references": [
+        2
+      ],
+      "type": "index",
+      "data": {
+        "on": 2,
+        "name": "segments_speaker",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "speaker_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "references": [
+        0
+      ],
+      "type": "index",
+      "data": {
+        "on": 0,
+        "name": "recordings_started_at",
+        "sql": "CREATE INDEX recordings_started_at ON recordings (started_at DESC) WHERE deleted_at IS NULL",
+        "unique": false,
+        "columns": []
+      }
+    },
+    {
+      "id": 15,
+      "references": [
+        6
+      ],
+      "type": "index",
+      "data": {
+        "on": 6,
+        "name": "notes_recording_kind",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "recording_id",
+            "order_by": null
+          },
+          {
+            "column": "kind",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "references": [
+        2
+      ],
+      "type": "view",
+      "data": {
+        "name": "segment_content",
+        "sql": "CREATE VIEW segment_content AS SELECT id, coalesce(cleaned_text, raw_text) AS body FROM transcript_segments",
+        "dart_info_name": "SegmentContent",
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "segment_search",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": true,
+        "create_virtual_stmt": "CREATE VIRTUAL TABLE \"segment_search\" USING fts5(body, content = 'segment_content', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\")",
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 18,
+      "references": [
+        6
+      ],
+      "type": "view",
+      "data": {
+        "name": "note_content",
+        "sql": "CREATE VIEW note_content AS SELECT id, title || ' ' || body AS body FROM notes",
+        "dart_info_name": "NoteContent",
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "note_search",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": true,
+        "create_virtual_stmt": "CREATE VIRTUAL TABLE \"note_search\" USING fts5(body, content = 'note_content', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\")",
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 20,
+      "references": [
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "wiki_entries",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "uuid",
+            "getter_name": "uuid",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "UNIQUE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "UNIQUE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<WikiKind>(WikiKind.values)",
+              "dart_type_name": "WikiKind"
+            }
+          },
+          {
+            "name": "canonical_name",
+            "getter_name": "canonicalName",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "slug",
+            "getter_name": "slug",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "summary",
+            "getter_name": "summary",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "speaker_id",
+            "getter_name": "speakerId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES speakers (id) ON DELETE SET NULL",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES speakers (id) ON DELETE SET NULL"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "speakers",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "setNull"
+                }
+              }
+            ]
+          },
+          {
+            "name": "auto_generated",
+            "getter_name": "autoGenerated",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"auto_generated\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"auto_generated\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "generated_by",
+            "getter_name": "generatedBy",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "source_watermark",
+            "getter_name": "sourceWatermark",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 21,
+      "references": [
+        20
+      ],
+      "type": "view",
+      "data": {
+        "name": "wiki_content",
+        "sql": "CREATE VIEW wiki_content AS SELECT id, canonical_name || ' ' || coalesce(summary, '') || ' ' || body AS body FROM wiki_entries",
+        "dart_info_name": "WikiContent",
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "wiki_search",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "body",
+            "getter_name": "body",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": true,
+        "create_virtual_stmt": "CREATE VIRTUAL TABLE \"wiki_search\" USING fts5(body, content = 'wiki_content', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\")",
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 23,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "alias_search",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "alias",
+            "getter_name": "alias",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": true,
+        "create_virtual_stmt": "CREATE VIRTUAL TABLE \"alias_search\" USING fts5(alias, content = 'wiki_aliases', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\")",
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 24,
+      "references": [
+        2,
+        17
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          17
+        ],
+        "name": "segments_ai",
+        "sql": "CREATE TRIGGER segments_ai AFTER INSERT ON transcript_segments BEGIN\n  INSERT INTO segment_search (rowid, body)\n  VALUES (new.id, coalesce(new.cleaned_text, new.raw_text));\nEND;"
+      }
+    },
+    {
+      "id": 25,
+      "references": [
+        2,
+        17
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          17
+        ],
+        "name": "segments_ad",
+        "sql": "CREATE TRIGGER segments_ad AFTER DELETE ON transcript_segments BEGIN\n  INSERT INTO segment_search (segment_search, rowid, body)\n  VALUES ('delete', old.id, coalesce(old.cleaned_text, old.raw_text));\nEND;"
+      }
+    },
+    {
+      "id": 26,
+      "references": [
+        2,
+        17
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          17
+        ],
+        "name": "segments_au",
+        "sql": "CREATE TRIGGER segments_au AFTER UPDATE ON transcript_segments BEGIN\n  INSERT INTO segment_search (segment_search, rowid, body)\n  VALUES ('delete', old.id, coalesce(old.cleaned_text, old.raw_text));\n  INSERT INTO segment_search (rowid, body)\n  VALUES (new.id, coalesce(new.cleaned_text, new.raw_text));\nEND;"
+      }
+    },
+    {
+      "id": 27,
+      "references": [
+        6,
+        19
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 6,
+        "references_in_body": [
+          6,
+          19
+        ],
+        "name": "notes_ai",
+        "sql": "CREATE TRIGGER notes_ai AFTER INSERT ON notes BEGIN\n  INSERT INTO note_search (rowid, body)\n  VALUES (new.id, new.title || ' ' || new.body);\nEND;"
+      }
+    },
+    {
+      "id": 28,
+      "references": [
+        6,
+        19
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 6,
+        "references_in_body": [
+          6,
+          19
+        ],
+        "name": "notes_ad",
+        "sql": "CREATE TRIGGER notes_ad AFTER DELETE ON notes BEGIN\n  INSERT INTO note_search (note_search, rowid, body)\n  VALUES ('delete', old.id, old.title || ' ' || old.body);\nEND;"
+      }
+    },
+    {
+      "id": 29,
+      "references": [
+        6,
+        19
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 6,
+        "references_in_body": [
+          6,
+          19
+        ],
+        "name": "notes_au",
+        "sql": "CREATE TRIGGER notes_au AFTER UPDATE ON notes BEGIN\n  INSERT INTO note_search (note_search, rowid, body)\n  VALUES ('delete', old.id, old.title || ' ' || old.body);\n  INSERT INTO note_search (rowid, body)\n  VALUES (new.id, new.title || ' ' || new.body);\nEND;"
+      }
+    },
+    {
+      "id": 30,
+      "references": [
+        20,
+        22
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 20,
+        "references_in_body": [
+          20,
+          22
+        ],
+        "name": "wiki_ai",
+        "sql": "CREATE TRIGGER wiki_ai AFTER INSERT ON wiki_entries BEGIN\n  INSERT INTO wiki_search (rowid, body)\n  VALUES (\n    new.id,\n    new.canonical_name || ' ' || coalesce(new.summary, '') || ' ' || new.body\n  );\nEND;"
+      }
+    },
+    {
+      "id": 31,
+      "references": [
+        20,
+        22
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 20,
+        "references_in_body": [
+          20,
+          22
+        ],
+        "name": "wiki_ad",
+        "sql": "CREATE TRIGGER wiki_ad AFTER DELETE ON wiki_entries BEGIN\n  INSERT INTO wiki_search (wiki_search, rowid, body)\n  VALUES (\n    'delete',\n    old.id,\n    old.canonical_name || ' ' || coalesce(old.summary, '') || ' ' || old.body\n  );\nEND;"
+      }
+    },
+    {
+      "id": 32,
+      "references": [
+        20,
+        22
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 20,
+        "references_in_body": [
+          20,
+          22
+        ],
+        "name": "wiki_au",
+        "sql": "CREATE TRIGGER wiki_au AFTER UPDATE ON wiki_entries BEGIN\n  INSERT INTO wiki_search (wiki_search, rowid, body)\n  VALUES (\n    'delete',\n    old.id,\n    old.canonical_name || ' ' || coalesce(old.summary, '') || ' ' || old.body\n  );\n  INSERT INTO wiki_search (rowid, body)\n  VALUES (\n    new.id,\n    new.canonical_name || ' ' || coalesce(new.summary, '') || ' ' || new.body\n  );\nEND;"
+      }
+    },
+    {
+      "id": 33,
+      "references": [
+        20
+      ],
+      "type": "table",
+      "data": {
+        "name": "wiki_aliases",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "entry_id",
+            "getter_name": "entryId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES wiki_entries (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES wiki_entries (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "wiki_entries",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "alias",
+            "getter_name": "alias",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "normalized_alias",
+            "getter_name": "normalizedAlias",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "UNIQUE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "UNIQUE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "auto_generated",
+            "getter_name": "autoGenerated",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"auto_generated\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"auto_generated\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 34,
+      "references": [
+        33,
+        23
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 33,
+        "references_in_body": [
+          33,
+          23
+        ],
+        "name": "aliases_ai",
+        "sql": "CREATE TRIGGER aliases_ai AFTER INSERT ON wiki_aliases BEGIN\n  INSERT INTO alias_search (rowid, alias) VALUES (new.id, new.alias);\nEND;"
+      }
+    },
+    {
+      "id": 35,
+      "references": [
+        33,
+        23
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 33,
+        "references_in_body": [
+          33,
+          23
+        ],
+        "name": "aliases_ad",
+        "sql": "CREATE TRIGGER aliases_ad AFTER DELETE ON wiki_aliases BEGIN\n  INSERT INTO alias_search (alias_search, rowid, alias)\n  VALUES ('delete', old.id, old.alias);\nEND;"
+      }
+    },
+    {
+      "id": 36,
+      "references": [
+        33,
+        23
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 33,
+        "references_in_body": [
+          33,
+          23
+        ],
+        "name": "aliases_au",
+        "sql": "CREATE TRIGGER aliases_au AFTER UPDATE ON wiki_aliases BEGIN\n  INSERT INTO alias_search (alias_search, rowid, alias)\n  VALUES ('delete', old.id, old.alias);\n  INSERT INTO alias_search (rowid, alias) VALUES (new.id, new.alias);\nEND;"
+      }
+    },
+    {
+      "id": 37,
+      "references": [
+        20
+      ],
+      "type": "index",
+      "data": {
+        "on": 20,
+        "name": "wiki_entries_kind_slug",
+        "sql": null,
+        "unique": true,
+        "columns": [
+          {
+            "column": "kind",
+            "order_by": null
+          },
+          {
+            "column": "slug",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 38,
+      "references": [
+        20
+      ],
+      "type": "index",
+      "data": {
+        "on": 20,
+        "name": "wiki_entries_speaker",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "speaker_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "references": [
+        33
+      ],
+      "type": "index",
+      "data": {
+        "on": 33,
+        "name": "wiki_aliases_entry",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "entry_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 40,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "corrections",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "wrong",
+            "getter_name": "wrong",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "UNIQUE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "UNIQUE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "right",
+            "getter_name": "right",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "hit_count",
+            "getter_name": "hitCount",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 41,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "models",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<ModelKind>(ModelKind.values)",
+              "dart_type_name": "ModelKind"
+            }
+          },
+          {
+            "name": "display_name",
+            "getter_name": "displayName",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "rel_path",
+            "getter_name": "relPath",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "expected_bytes",
+            "getter_name": "expectedBytes",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "expected_sha256",
+            "getter_name": "expectedSha256",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "min_ram_bytes",
+            "getter_name": "minRamBytes",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "state",
+            "getter_name": "state",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<ModelState>(ModelState.values)",
+              "dart_type_name": "ModelState"
+            }
+          },
+          {
+            "name": "downloaded_at",
+            "getter_name": "downloadedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "verified_at",
+            "getter_name": "verifiedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "size_on_disk",
+            "getter_name": "sizeOnDisk",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "settings",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "key",
+            "getter_name": "key",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "value",
+            "getter_name": "value",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "key"
+        ]
+      }
+    },
+    {
+      "id": 43,
+      "references": [
+        1,
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "speaker_samples",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "speaker_id",
+            "getter_name": "speakerId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES speakers (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES speakers (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "speakers",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "recording_id",
+            "getter_name": "recordingId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES recordings (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES recordings (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recordings",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "start_ms",
+            "getter_name": "startMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "end_ms",
+            "getter_name": "endMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "embedding",
+            "getter_name": "embedding",
+            "moor_type": "blob",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "embedding_model_id",
+            "getter_name": "embeddingModelId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 44,
+      "references": [
+        20,
+        0,
+        2,
+        6
+      ],
+      "type": "table",
+      "data": {
+        "name": "wiki_links",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "entry_id",
+            "getter_name": "entryId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES wiki_entries (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES wiki_entries (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "wiki_entries",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "recording_id",
+            "getter_name": "recordingId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES recordings (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES recordings (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recordings",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "segment_id",
+            "getter_name": "segmentId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES transcript_segments (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES transcript_segments (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "transcript_segments",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "note_id",
+            "getter_name": "noteId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES notes (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES notes (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "notes",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "relevance",
+            "getter_name": "relevance",
+            "moor_type": "double",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0.0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "excerpt",
+            "getter_name": "excerpt",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "occurred_at",
+            "getter_name": "occurredAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 45,
+      "references": [
+        20,
+        1,
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "wiki_suggestions",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<WikiSuggestionKind>(WikiSuggestionKind.values)",
+              "dart_type_name": "WikiSuggestionKind"
+            }
+          },
+          {
+            "name": "target_entry_id",
+            "getter_name": "targetEntryId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES wiki_entries (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES wiki_entries (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "wiki_entries",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "source_entry_id",
+            "getter_name": "sourceEntryId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES wiki_entries (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES wiki_entries (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "wiki_entries",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "candidate_name",
+            "getter_name": "candidateName",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "normalized_candidate",
+            "getter_name": "normalizedCandidate",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "score",
+            "getter_name": "score",
+            "moor_type": "double",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "speaker_id",
+            "getter_name": "speakerId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES speakers (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES speakers (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "speakers",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "evidence_recording_id",
+            "getter_name": "evidenceRecordingId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES recordings (id) ON DELETE SET NULL",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES recordings (id) ON DELETE SET NULL"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recordings",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "setNull"
+                }
+              }
+            ]
+          },
+          {
+            "name": "excerpt",
+            "getter_name": "excerpt",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "status",
+            "getter_name": "status",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<WikiSuggestionStatus>(WikiSuggestionStatus.values)",
+              "dart_type_name": "WikiSuggestionStatus"
+            }
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "resolved_at",
+            "getter_name": "resolvedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 46,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "ask_threads",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "title",
+            "getter_name": "title",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 47,
+      "references": [
+        46
+      ],
+      "type": "table",
+      "data": {
+        "name": "ask_turns",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "thread_id",
+            "getter_name": "threadId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES ask_threads (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES ask_threads (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "ask_threads",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "position",
+            "getter_name": "position",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "question",
+            "getter_name": "question",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "answer",
+            "getter_name": "answer",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "provenance",
+            "getter_name": "provenance",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "off_device",
+            "getter_name": "offDevice",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"off_device\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"off_device\" IN (0, 1))"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "notice",
+            "getter_name": "notice",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "trail_json",
+            "getter_name": "trailJson",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 48,
+      "references": [
+        0,
+        6
+      ],
+      "type": "table",
+      "data": {
+        "name": "passage_embeddings",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "recording_id",
+            "getter_name": "recordingId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES recordings (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES recordings (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recordings",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "note_id",
+            "getter_name": "noteId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES notes (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES notes (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "notes",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "segment_from",
+            "getter_name": "segmentFrom",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "segment_to",
+            "getter_name": "segmentTo",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "start_ms",
+            "getter_name": "startMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "end_ms",
+            "getter_name": "endMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "vector",
+            "getter_name": "vector",
+            "moor_type": "blob",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "dim",
+            "getter_name": "dim",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "model_id",
+            "getter_name": "modelId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 49,
+      "references": [
+        43
+      ],
+      "type": "index",
+      "data": {
+        "on": 43,
+        "name": "speaker_samples_speaker",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "speaker_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 50,
+      "references": [
+        43
+      ],
+      "type": "index",
+      "data": {
+        "on": 43,
+        "name": "speaker_samples_recording",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "recording_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 51,
+      "references": [
+        44
+      ],
+      "type": "index",
+      "data": {
+        "on": 44,
+        "name": "wiki_links_entry_time",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "entry_id",
+            "order_by": null
+          },
+          {
+            "column": "occurred_at",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 52,
+      "references": [
+        44
+      ],
+      "type": "index",
+      "data": {
+        "on": 44,
+        "name": "wiki_links_recording",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "recording_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 53,
+      "references": [
+        45
+      ],
+      "type": "index",
+      "data": {
+        "on": 45,
+        "name": "wiki_suggestions_status",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "status",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 54,
+      "references": [
+        45
+      ],
+      "type": "index",
+      "data": {
+        "on": 45,
+        "name": "wiki_suggestions_pair",
+        "sql": null,
+        "unique": true,
+        "columns": [
+          {
+            "column": "kind",
+            "order_by": null
+          },
+          {
+            "column": "target_entry_id",
+            "order_by": null
+          },
+          {
+            "column": "normalized_candidate",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 55,
+      "references": [
+        46
+      ],
+      "type": "index",
+      "data": {
+        "on": 46,
+        "name": "ask_threads_updated_at",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "updated_at",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 56,
+      "references": [
+        47
+      ],
+      "type": "index",
+      "data": {
+        "on": 47,
+        "name": "ask_turns_thread_position",
+        "sql": null,
+        "unique": true,
+        "columns": [
+          {
+            "column": "thread_id",
+            "order_by": null
+          },
+          {
+            "column": "position",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 57,
+      "references": [
+        48
+      ],
+      "type": "index",
+      "data": {
+        "on": 48,
+        "name": "passage_embeddings_recording",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "recording_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 58,
+      "references": [
+        48
+      ],
+      "type": "index",
+      "data": {
+        "on": 48,
+        "name": "passage_embeddings_model",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "model_id",
+            "order_by": null
+          },
+          {
+            "column": "dim",
+            "order_by": null
+          }
+        ]
+      }
+    }
+  ],
+  "fixed_sql": [
+    {
+      "name": "recordings",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"recordings\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"uuid\" TEXT NOT NULL UNIQUE, \"title\" TEXT NOT NULL, \"started_at\" INTEGER NOT NULL, \"ended_at\" INTEGER NULL, \"duration_ms\" INTEGER NOT NULL DEFAULT 0, \"kind\" TEXT NOT NULL, \"audio_path\" TEXT NULL, \"audio_bytes\" INTEGER NULL, \"audio_retained\" INTEGER NOT NULL DEFAULT 0 CHECK (\"audio_retained\" IN (0, 1)), \"asr_model_id\" TEXT NOT NULL, \"llm_model_id\" TEXT NULL, \"effective_sample_rate\" INTEGER NOT NULL, \"state\" TEXT NOT NULL, \"error_message\" TEXT NULL, \"indexed_at\" INTEGER NULL, \"summary_pending_since\" INTEGER NULL, \"summary_attempts\" INTEGER NOT NULL DEFAULT 0, \"imported_from\" TEXT NULL, \"embedded_at\" INTEGER NULL, \"deleted_at\" INTEGER NULL);"
+        }
+      ]
+    },
+    {
+      "name": "speakers",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"speakers\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"uuid\" TEXT NOT NULL UNIQUE, \"display_name\" TEXT NULL, \"is_self\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_self\" IN (0, 1)), \"update_count\" INTEGER NOT NULL DEFAULT 1, \"embedding\" BLOB NOT NULL, \"embedding_dim\" INTEGER NOT NULL, \"embedding_model_id\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"last_seen_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "transcript_segments",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"transcript_segments\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"recording_id\" INTEGER NOT NULL REFERENCES recordings (id) ON DELETE CASCADE, \"idx\" INTEGER NOT NULL, \"start_ms\" INTEGER NOT NULL, \"end_ms\" INTEGER NOT NULL, \"raw_text\" TEXT NOT NULL, \"cleaned_text\" TEXT NULL, \"speaker_id\" INTEGER NULL REFERENCES speakers (id) ON DELETE SET NULL, \"confidence\" REAL NULL, \"is_gap\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_gap\" IN (0, 1)), \"source\" TEXT NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "embed_segments_ai",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_segments_ai AFTER INSERT ON transcript_segments BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = new.recording_id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "embed_segments_ad",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_segments_ad AFTER DELETE ON transcript_segments BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = old.recording_id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "embed_segments_au",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_segments_au AFTER UPDATE OF raw_text, cleaned_text ON transcript_segments BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = new.recording_id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "notes",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"notes\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"uuid\" TEXT NOT NULL UNIQUE, \"recording_id\" INTEGER NULL REFERENCES recordings (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL, \"body\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"generated_by\" TEXT NULL, \"generated_at\" INTEGER NULL, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "embed_notes_ai",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_notes_ai AFTER INSERT ON notes WHEN new.recording_id IS NOT NULL BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = new.recording_id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "embed_notes_ad",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_notes_ad AFTER DELETE ON notes WHEN old.recording_id IS NOT NULL BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = old.recording_id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "embed_notes_au",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_notes_au AFTER UPDATE OF title, body ON notes WHEN new.recording_id IS NOT NULL BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = new.recording_id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "embed_recordings_title",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER embed_recordings_title AFTER UPDATE OF title ON recordings BEGIN UPDATE recordings SET embedded_at = NULL WHERE id = new.id AND embedded_at IS NOT NULL;END"
+        }
+      ]
+    },
+    {
+      "name": "segments_recording_idx",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX segments_recording_idx ON transcript_segments (recording_id, idx)"
+        }
+      ]
+    },
+    {
+      "name": "segments_recording_start",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX segments_recording_start ON transcript_segments (recording_id, start_ms)"
+        }
+      ]
+    },
+    {
+      "name": "segments_speaker",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX segments_speaker ON transcript_segments (speaker_id)"
+        }
+      ]
+    },
+    {
+      "name": "recordings_started_at",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX recordings_started_at ON recordings (started_at DESC) WHERE deleted_at IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "notes_recording_kind",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX notes_recording_kind ON notes (recording_id, kind)"
+        }
+      ]
+    },
+    {
+      "name": "segment_content",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIEW segment_content AS SELECT id, coalesce(cleaned_text, raw_text) AS body FROM transcript_segments"
+        }
+      ]
+    },
+    {
+      "name": "segment_search",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIRTUAL TABLE IF NOT EXISTS \"segment_search\" USING fts5(body, content = 'segment_content', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\");"
+        }
+      ]
+    },
+    {
+      "name": "note_content",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIEW note_content AS SELECT id, title || ' ' || body AS body FROM notes"
+        }
+      ]
+    },
+    {
+      "name": "note_search",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIRTUAL TABLE IF NOT EXISTS \"note_search\" USING fts5(body, content = 'note_content', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\");"
+        }
+      ]
+    },
+    {
+      "name": "wiki_entries",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"wiki_entries\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"uuid\" TEXT NOT NULL UNIQUE, \"kind\" TEXT NOT NULL, \"canonical_name\" TEXT NOT NULL, \"slug\" TEXT NOT NULL, \"summary\" TEXT NULL, \"body\" TEXT NOT NULL DEFAULT '', \"speaker_id\" INTEGER NULL REFERENCES speakers (id) ON DELETE SET NULL, \"auto_generated\" INTEGER NOT NULL DEFAULT 1 CHECK (\"auto_generated\" IN (0, 1)), \"generated_by\" TEXT NULL, \"source_watermark\" INTEGER NULL, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "wiki_content",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIEW wiki_content AS SELECT id, canonical_name || ' ' || coalesce(summary, '') || ' ' || body AS body FROM wiki_entries"
+        }
+      ]
+    },
+    {
+      "name": "wiki_search",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIRTUAL TABLE IF NOT EXISTS \"wiki_search\" USING fts5(body, content = 'wiki_content', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\");"
+        }
+      ]
+    },
+    {
+      "name": "alias_search",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIRTUAL TABLE IF NOT EXISTS \"alias_search\" USING fts5(alias, content = 'wiki_aliases', content_rowid = 'id', tokenize = \"porter unicode61 remove_diacritics 2\");"
+        }
+      ]
+    },
+    {
+      "name": "segments_ai",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER segments_ai AFTER INSERT ON transcript_segments BEGIN INSERT INTO segment_search (\"rowid\", body) VALUES (new.id, coalesce(new.cleaned_text, new.raw_text));END"
+        }
+      ]
+    },
+    {
+      "name": "segments_ad",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER segments_ad AFTER DELETE ON transcript_segments BEGIN INSERT INTO segment_search (segment_search, \"rowid\", body) VALUES ('delete', old.id, coalesce(old.cleaned_text, old.raw_text));END"
+        }
+      ]
+    },
+    {
+      "name": "segments_au",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER segments_au AFTER UPDATE ON transcript_segments BEGIN INSERT INTO segment_search (segment_search, \"rowid\", body) VALUES ('delete', old.id, coalesce(old.cleaned_text, old.raw_text));INSERT INTO segment_search (\"rowid\", body) VALUES (new.id, coalesce(new.cleaned_text, new.raw_text));END"
+        }
+      ]
+    },
+    {
+      "name": "notes_ai",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER notes_ai AFTER INSERT ON notes BEGIN INSERT INTO note_search (\"rowid\", body) VALUES (new.id, new.title || ' ' || new.body);END"
+        }
+      ]
+    },
+    {
+      "name": "notes_ad",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER notes_ad AFTER DELETE ON notes BEGIN INSERT INTO note_search (note_search, \"rowid\", body) VALUES ('delete', old.id, old.title || ' ' || old.body);END"
+        }
+      ]
+    },
+    {
+      "name": "notes_au",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER notes_au AFTER UPDATE ON notes BEGIN INSERT INTO note_search (note_search, \"rowid\", body) VALUES ('delete', old.id, old.title || ' ' || old.body);INSERT INTO note_search (\"rowid\", body) VALUES (new.id, new.title || ' ' || new.body);END"
+        }
+      ]
+    },
+    {
+      "name": "wiki_ai",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER wiki_ai AFTER INSERT ON wiki_entries BEGIN INSERT INTO wiki_search (\"rowid\", body) VALUES (new.id, new.canonical_name || ' ' || coalesce(new.summary, '') || ' ' || new.body);END"
+        }
+      ]
+    },
+    {
+      "name": "wiki_ad",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER wiki_ad AFTER DELETE ON wiki_entries BEGIN INSERT INTO wiki_search (wiki_search, \"rowid\", body) VALUES ('delete', old.id, old.canonical_name || ' ' || coalesce(old.summary, '') || ' ' || old.body);END"
+        }
+      ]
+    },
+    {
+      "name": "wiki_au",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER wiki_au AFTER UPDATE ON wiki_entries BEGIN INSERT INTO wiki_search (wiki_search, \"rowid\", body) VALUES ('delete', old.id, old.canonical_name || ' ' || coalesce(old.summary, '') || ' ' || old.body);INSERT INTO wiki_search (\"rowid\", body) VALUES (new.id, new.canonical_name || ' ' || coalesce(new.summary, '') || ' ' || new.body);END"
+        }
+      ]
+    },
+    {
+      "name": "wiki_aliases",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"wiki_aliases\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"entry_id\" INTEGER NOT NULL REFERENCES wiki_entries (id) ON DELETE CASCADE, \"alias\" TEXT NOT NULL, \"normalized_alias\" TEXT NOT NULL UNIQUE, \"auto_generated\" INTEGER NOT NULL DEFAULT 1 CHECK (\"auto_generated\" IN (0, 1)), \"created_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "aliases_ai",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER aliases_ai AFTER INSERT ON wiki_aliases BEGIN INSERT INTO alias_search (\"rowid\", alias) VALUES (new.id, new.alias);END"
+        }
+      ]
+    },
+    {
+      "name": "aliases_ad",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER aliases_ad AFTER DELETE ON wiki_aliases BEGIN INSERT INTO alias_search (alias_search, \"rowid\", alias) VALUES ('delete', old.id, old.alias);END"
+        }
+      ]
+    },
+    {
+      "name": "aliases_au",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER aliases_au AFTER UPDATE ON wiki_aliases BEGIN INSERT INTO alias_search (alias_search, \"rowid\", alias) VALUES ('delete', old.id, old.alias);INSERT INTO alias_search (\"rowid\", alias) VALUES (new.id, new.alias);END"
+        }
+      ]
+    },
+    {
+      "name": "wiki_entries_kind_slug",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX wiki_entries_kind_slug ON wiki_entries (kind, slug)"
+        }
+      ]
+    },
+    {
+      "name": "wiki_entries_speaker",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX wiki_entries_speaker ON wiki_entries (speaker_id)"
+        }
+      ]
+    },
+    {
+      "name": "wiki_aliases_entry",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX wiki_aliases_entry ON wiki_aliases (entry_id)"
+        }
+      ]
+    },
+    {
+      "name": "corrections",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"corrections\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"wrong\" TEXT NOT NULL UNIQUE, \"right\" TEXT NOT NULL, \"hit_count\" INTEGER NOT NULL DEFAULT 0, \"created_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "models",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"models\" (\"id\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"display_name\" TEXT NOT NULL, \"rel_path\" TEXT NOT NULL, \"expected_bytes\" INTEGER NOT NULL, \"expected_sha256\" TEXT NOT NULL, \"min_ram_bytes\" INTEGER NULL, \"state\" TEXT NOT NULL, \"downloaded_at\" INTEGER NULL, \"verified_at\" INTEGER NULL, \"size_on_disk\" INTEGER NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"settings\" (\"key\" TEXT NOT NULL, \"value\" TEXT NOT NULL, \"updated_at\" INTEGER NOT NULL, PRIMARY KEY (\"key\"));"
+        }
+      ]
+    },
+    {
+      "name": "speaker_samples",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"speaker_samples\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"speaker_id\" INTEGER NOT NULL REFERENCES speakers (id) ON DELETE CASCADE, \"recording_id\" INTEGER NOT NULL REFERENCES recordings (id) ON DELETE CASCADE, \"start_ms\" INTEGER NOT NULL, \"end_ms\" INTEGER NOT NULL, \"embedding\" BLOB NOT NULL, \"embedding_model_id\" TEXT NULL, \"created_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "wiki_links",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"wiki_links\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"entry_id\" INTEGER NOT NULL REFERENCES wiki_entries (id) ON DELETE CASCADE, \"recording_id\" INTEGER NULL REFERENCES recordings (id) ON DELETE CASCADE, \"segment_id\" INTEGER NULL REFERENCES transcript_segments (id) ON DELETE CASCADE, \"note_id\" INTEGER NULL REFERENCES notes (id) ON DELETE CASCADE, \"relevance\" REAL NOT NULL DEFAULT 0.0, \"excerpt\" TEXT NOT NULL DEFAULT '', \"occurred_at\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "wiki_suggestions",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"wiki_suggestions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"kind\" TEXT NOT NULL, \"target_entry_id\" INTEGER NOT NULL REFERENCES wiki_entries (id) ON DELETE CASCADE, \"source_entry_id\" INTEGER NULL REFERENCES wiki_entries (id) ON DELETE CASCADE, \"candidate_name\" TEXT NOT NULL, \"normalized_candidate\" TEXT NOT NULL, \"score\" REAL NOT NULL, \"speaker_id\" INTEGER NULL REFERENCES speakers (id) ON DELETE CASCADE, \"evidence_recording_id\" INTEGER NULL REFERENCES recordings (id) ON DELETE SET NULL, \"excerpt\" TEXT NULL, \"status\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"resolved_at\" INTEGER NULL);"
+        }
+      ]
+    },
+    {
+      "name": "ask_threads",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"ask_threads\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"title\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "ask_turns",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"ask_turns\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"thread_id\" INTEGER NOT NULL REFERENCES ask_threads (id) ON DELETE CASCADE, \"position\" INTEGER NOT NULL, \"question\" TEXT NOT NULL, \"answer\" TEXT NOT NULL, \"provenance\" TEXT NOT NULL, \"off_device\" INTEGER NOT NULL CHECK (\"off_device\" IN (0, 1)), \"notice\" TEXT NULL, \"trail_json\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "passage_embeddings",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"passage_embeddings\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"recording_id\" INTEGER NOT NULL REFERENCES recordings (id) ON DELETE CASCADE, \"note_id\" INTEGER NULL REFERENCES notes (id) ON DELETE CASCADE, \"segment_from\" INTEGER NULL, \"segment_to\" INTEGER NULL, \"start_ms\" INTEGER NOT NULL DEFAULT 0, \"end_ms\" INTEGER NOT NULL DEFAULT 0, \"vector\" BLOB NOT NULL, \"dim\" INTEGER NOT NULL, \"model_id\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "speaker_samples_speaker",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX speaker_samples_speaker ON speaker_samples (speaker_id)"
+        }
+      ]
+    },
+    {
+      "name": "speaker_samples_recording",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX speaker_samples_recording ON speaker_samples (recording_id)"
+        }
+      ]
+    },
+    {
+      "name": "wiki_links_entry_time",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX wiki_links_entry_time ON wiki_links (entry_id, occurred_at)"
+        }
+      ]
+    },
+    {
+      "name": "wiki_links_recording",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX wiki_links_recording ON wiki_links (recording_id)"
+        }
+      ]
+    },
+    {
+      "name": "wiki_suggestions_status",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX wiki_suggestions_status ON wiki_suggestions (status)"
+        }
+      ]
+    },
+    {
+      "name": "wiki_suggestions_pair",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX wiki_suggestions_pair ON wiki_suggestions (kind, target_entry_id, normalized_candidate)"
+        }
+      ]
+    },
+    {
+      "name": "ask_threads_updated_at",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX ask_threads_updated_at ON ask_threads (updated_at)"
+        }
+      ]
+    },
+    {
+      "name": "ask_turns_thread_position",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX ask_turns_thread_position ON ask_turns (thread_id, position)"
+        }
+      ]
+    },
+    {
+      "name": "passage_embeddings_recording",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX passage_embeddings_recording ON passage_embeddings (recording_id)"
+        }
+      ]
+    },
+    {
+      "name": "passage_embeddings_model",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX passage_embeddings_model ON passage_embeddings (model_id, dim)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # This is the `sql:` shape, not the top-level `sqlite:` shape that
+          # docs/eng/01-toolchain.md §4 originally specified. Both are accepted
+          # by `build_runner build`, but only this one survives
+          # `drift_dev schema dump`: the schema command injects its own
+          # `sql: {dialects: [...]}` block, and drift_dev rejects a config
+          # carrying both `sql` and `sqlite`
+          # (drift_dev/src/analysis/options.dart:247). With the old shape the
+          # dump fails with "The sqlite field cannot be used together the `sql`
+          # option" — which would make the committed schema dumps that decision
+          # D4 rests on unobtainable.
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.53"
+              # fts5 is required or drift_dev cannot type-check the
+              # virtual-table queries in lib/core/db/search.drift and reports
+              # them as errors. See docs/eng/05-data-layer.md §3.
+              modules:
+                - fts5
+                - json1

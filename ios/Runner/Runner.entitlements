@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Both entitlements are free and require no request to Apple.
+
+	  Without increased-memory-limit, an ONNX speech model and a 3B-class LLM resident
+	  at the same time are jetsam'd on 6 GB devices. They raise the ceiling; they do not
+	  remove it, which is why InferenceScheduler still enforces one model slot at a time.
+	  See docs/eng/01-toolchain.md §6 and docs/eng/03-ml-stack.md §2.4.
+
+	  This file must be referenced by CODE_SIGN_ENTITLEMENTS in the Runner target for
+	  every build configuration — adding the file alone does nothing.
+	-->
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+	<key>com.apple.developer.kernel.extended-virtual-addressing</key>
+	<true/>
+</dict>
+</plist>

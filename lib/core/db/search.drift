@@ -1,0 +1,423 @@
+import 'tables/notes.dart';
+import 'tables/recordings.dart';
+import 'tables/transcript_segments.dart';
+import 'tables/wiki_aliases.dart';
+import 'tables/wiki_entries.dart';
+
+-- The archive's search layer. Everything the agent's `search` and `grep` tools
+-- stand on (`docs/eng/05-data-layer.md` §3 and §4).
+--
+-- Three FTS5 external-content tables. External content means the index stores
+-- postings but not a second copy of the prose: growth is roughly 30-50% of the
+-- indexed text rather than 130-150% (decision D2). The price is that FTS5 reads
+-- the content back by *column name* — `rebuild`, `snippet()` and `highlight()`
+-- all issue `SELECT <fts column> FROM <content table> WHERE rowid = ?` — so the
+-- FTS column name has to exist on whatever `content=` names.
+--
+-- That constraint is why `segment_search` is backed by a view. What search must
+-- match is the cleaned text when cleanup has run and the raw text until then,
+-- and `coalesce(cleaned_text, raw_text)` is not a column. A view supplies it
+-- under the name `body`, which is a thing FTS5 will happily read from. `notes`
+-- and `wiki_entries` already have a real `body` column and are pointed straight
+-- at their tables — the asymmetry is deliberate and costs one entity.
+--
+-- The tokenizer is the same on all three. `remove_diacritics 2` is not a nicety:
+-- it is what makes `Şahin` findable by someone typing `Sahin`, and the names in
+-- this archive are whatever the people in the room were called.
+
+CREATE VIEW segment_content AS
+  SELECT id, coalesce(cleaned_text, raw_text) AS body
+  FROM transcript_segments;
+
+CREATE VIRTUAL TABLE segment_search USING fts5 (
+  body,
+  content = 'segment_content',
+  content_rowid = 'id',
+  tokenize = "porter unicode61 remove_diacritics 2"
+);
+
+-- Notes and wiki entries index their *titles* alongside their prose, which is
+-- why they get views too rather than pointing straight at their tables.
+--
+-- Found by calibrating the eval corpus, not by reading the spec: indexing only
+-- `wiki_entries.body` means an index entry for a person cannot be found by that
+-- person's name — which is the single most likely thing anyone searches an
+-- index of people for. The same argument applies to a note titled after the
+-- meeting it summarizes. `docs/eng/05-data-layer.md` §3 said `body` alone; it
+-- was wrong for the same reason it was wrong about the column being called
+-- `text`.
+
+CREATE VIEW note_content AS
+  SELECT id, title || ' ' || body AS body
+  FROM notes;
+
+CREATE VIRTUAL TABLE note_search USING fts5 (
+  body,
+  content = 'note_content',
+  content_rowid = 'id',
+  tokenize = "porter unicode61 remove_diacritics 2"
+);
+
+CREATE VIEW wiki_content AS
+  SELECT id, canonical_name || ' ' || coalesce(summary, '') || ' ' || body AS body
+  FROM wiki_entries;
+
+CREATE VIRTUAL TABLE wiki_search USING fts5 (
+  body,
+  content = 'wiki_content',
+  content_rowid = 'id',
+  tokenize = "porter unicode61 remove_diacritics 2"
+);
+
+-- Aliases get their own index rather than being folded into `wiki_content`.
+--
+-- Folding is the obvious design and it is wrong. It would read something like
+-- `... || coalesce((SELECT group_concat(alias, ' ') FROM wiki_aliases a WHERE
+-- a.entry_id = wiki_entries.id), '')`, and it breaks on deletion: aliases are
+-- `ON DELETE CASCADE`, and by the time a parent's AFTER DELETE trigger runs the
+-- cascaded children are **already gone**. So `wiki_ai` would index an entry
+-- *with* its aliases while `wiki_ad` computed the reversal *without* them,
+-- leaving stale postings behind on every entry deletion — permanently, and
+-- invisibly, because the trigger text would still match the view text
+-- character for character and `search_test.dart` would still pass.
+--
+-- Pointing a fourth table at `wiki_aliases` directly sidesteps it. There is no
+-- concatenation to keep in sync, so the constraint that governs the three
+-- tables above is satisfied by having nothing to violate. Note this one names
+-- a *table* rather than a view: `alias` is already a real column, so the
+-- view-only-when-you-must rule from the header applies and this is a "must
+-- not".
+
+CREATE VIRTUAL TABLE alias_search USING fts5 (
+  alias,
+  content = 'wiki_aliases',
+  content_rowid = 'id',
+  tokenize = "porter unicode61 remove_diacritics 2"
+);
+
+-- Nine triggers, three per table, in the FTS5 external-content idiom: every
+-- mutation is expressed as an INSERT, and a deletion is an INSERT of the magic
+-- 'delete' row carrying the text that was originally indexed. That last part is
+-- why the delete triggers read `old.` — handing FTS5 the *new* text to reverse
+-- leaves stale postings behind, and the index silently drifts from the table.
+--
+-- Nothing here filters. A gap row carries no text and indexes as the empty
+-- string, which matches nothing and costs nothing. Adding a `WHEN NOT
+-- new.is_gap` guard would be free at write time and wrong the first time
+-- someone ran `rebuild`, which reads the view and does not know about the
+-- condition — the two paths have to agree or the index diverges from itself.
+
+CREATE TRIGGER segments_ai AFTER INSERT ON transcript_segments BEGIN
+  INSERT INTO segment_search (rowid, body)
+  VALUES (new.id, coalesce(new.cleaned_text, new.raw_text));
+END;
+
+CREATE TRIGGER segments_ad AFTER DELETE ON transcript_segments BEGIN
+  INSERT INTO segment_search (segment_search, rowid, body)
+  VALUES ('delete', old.id, coalesce(old.cleaned_text, old.raw_text));
+END;
+
+CREATE TRIGGER segments_au AFTER UPDATE ON transcript_segments BEGIN
+  INSERT INTO segment_search (segment_search, rowid, body)
+  VALUES ('delete', old.id, coalesce(old.cleaned_text, old.raw_text));
+  INSERT INTO segment_search (rowid, body)
+  VALUES (new.id, coalesce(new.cleaned_text, new.raw_text));
+END;
+
+-- The concatenations below must match their views character for character.
+-- `rebuild` reads the view while the triggers write these expressions, so any
+-- divergence means an index that disagrees with itself depending on how it was
+-- populated — and `search_test.dart` asserts the two agree precisely because
+-- that failure is otherwise invisible.
+
+CREATE TRIGGER notes_ai AFTER INSERT ON notes BEGIN
+  INSERT INTO note_search (rowid, body)
+  VALUES (new.id, new.title || ' ' || new.body);
+END;
+
+CREATE TRIGGER notes_ad AFTER DELETE ON notes BEGIN
+  INSERT INTO note_search (note_search, rowid, body)
+  VALUES ('delete', old.id, old.title || ' ' || old.body);
+END;
+
+CREATE TRIGGER notes_au AFTER UPDATE ON notes BEGIN
+  INSERT INTO note_search (note_search, rowid, body)
+  VALUES ('delete', old.id, old.title || ' ' || old.body);
+  INSERT INTO note_search (rowid, body)
+  VALUES (new.id, new.title || ' ' || new.body);
+END;
+
+CREATE TRIGGER wiki_ai AFTER INSERT ON wiki_entries BEGIN
+  INSERT INTO wiki_search (rowid, body)
+  VALUES (
+    new.id,
+    new.canonical_name || ' ' || coalesce(new.summary, '') || ' ' || new.body
+  );
+END;
+
+CREATE TRIGGER wiki_ad AFTER DELETE ON wiki_entries BEGIN
+  INSERT INTO wiki_search (wiki_search, rowid, body)
+  VALUES (
+    'delete',
+    old.id,
+    old.canonical_name || ' ' || coalesce(old.summary, '') || ' ' || old.body
+  );
+END;
+
+CREATE TRIGGER wiki_au AFTER UPDATE ON wiki_entries BEGIN
+  INSERT INTO wiki_search (wiki_search, rowid, body)
+  VALUES (
+    'delete',
+    old.id,
+    old.canonical_name || ' ' || coalesce(old.summary, '') || ' ' || old.body
+  );
+  INSERT INTO wiki_search (rowid, body)
+  VALUES (
+    new.id,
+    new.canonical_name || ' ' || coalesce(new.summary, '') || ' ' || new.body
+  );
+END;
+
+CREATE TRIGGER aliases_ai AFTER INSERT ON wiki_aliases BEGIN
+  INSERT INTO alias_search (rowid, alias) VALUES (new.id, new.alias);
+END;
+
+-- Fires on an FK cascade delete of the parent entry as well as on a direct
+-- delete — SQLite runs child triggers for cascaded rows. That is load-bearing
+-- and pragma-sensitive, so `search_test.dart` asserts it rather than trusting
+-- it: without this firing, deleting an entry would orphan its alias postings
+-- and searches would return hits pointing at rows that no longer exist.
+CREATE TRIGGER aliases_ad AFTER DELETE ON wiki_aliases BEGIN
+  INSERT INTO alias_search (alias_search, rowid, alias)
+  VALUES ('delete', old.id, old.alias);
+END;
+
+CREATE TRIGGER aliases_au AFTER UPDATE ON wiki_aliases BEGIN
+  INSERT INTO alias_search (alias_search, rowid, alias)
+  VALUES ('delete', old.id, old.alias);
+  INSERT INTO alias_search (rowid, alias) VALUES (new.id, new.alias);
+END;
+
+-- The `search` tool. BM25 with an excerpt, which is the whole reason this is
+-- FTS5 and not a `LIKE` scan: the model gets ranked hits *and* enough
+-- surrounding words to judge them without spending an iteration on read_file.
+--
+-- `bm25()` returns a negative score where more negative is more relevant, so
+-- plain ascending ORDER BY is correct and must not be "fixed" to DESC.
+--
+-- `$only` narrows the lines to a period or a speaker (`ArchiveFilter`). It is
+-- part of the WHERE because the limit comes after it: narrowing the best few
+-- hits of the whole archive would find nothing in a month that has none of them.
+searchSegments($only = TRUE):
+SELECT
+  s.id,
+  s.recording_id,
+  s.idx,
+  s.start_ms,
+  s.speaker_id,
+  r.title,
+  r.started_at,
+  snippet(segment_search, 0, '«', '»', '…', 24) AS snip,
+  bm25(segment_search) AS score
+FROM segment_search
+  JOIN transcript_segments s ON s.id = segment_search.rowid
+  JOIN recordings r ON r.id = s.recording_id
+WHERE segment_search MATCH :query
+  AND r.deleted_at IS NULL
+  AND $only
+ORDER BY score
+LIMIT :limit;
+
+searchNotes($only = TRUE):
+SELECT
+  n.id,
+  n.recording_id,
+  n.title,
+  n.kind,
+  n.generated_by,
+  snippet(note_search, 0, '«', '»', '…', 24) AS snip,
+  bm25(note_search) AS score
+FROM note_search
+  JOIN notes n ON n.id = note_search.rowid
+  LEFT JOIN recordings r ON r.id = n.recording_id
+WHERE note_search MATCH :query
+  AND (n.recording_id IS NULL OR r.deleted_at IS NULL)
+  AND $only
+ORDER BY score
+LIMIT :limit;
+
+-- The Archive's search field. Where the agent's `search` above wants the best
+-- few hits in the whole archive, this one wants every recording that matches,
+-- with the best few lines of each and how many more there are.
+--
+-- Two statements for the transcripts, because `highlight()` reads a line back
+-- and cuts it into words again. Two typed letters can match half the archive,
+-- and only the lines about to be shown are worth that: the first statement
+-- reads positions and never a word of transcript.
+findSegments:
+WITH hits AS (
+  SELECT
+    s.id,
+    s.recording_id,
+    s.start_ms,
+    bm25(segment_search) AS score
+  FROM segment_search
+    JOIN transcript_segments s ON s.id = segment_search.rowid
+    JOIN recordings r ON r.id = s.recording_id
+  WHERE segment_search MATCH :query
+    AND r.deleted_at IS NULL
+),
+ranked AS (
+  SELECT
+    id,
+    recording_id,
+    start_ms,
+    score,
+    row_number() OVER (
+      PARTITION BY recording_id ORDER BY score, start_ms
+    ) AS place,
+    count(*) OVER (PARTITION BY recording_id) AS matches
+  FROM hits
+)
+SELECT id, recording_id, start_ms, score, matches
+FROM ranked
+WHERE place <= :perRecording
+ORDER BY recording_id, place;
+
+-- The matched words come between U+0002 and U+0003, which nobody says and no
+-- keyboard types. The agent's guillemets are ordinary punctuation in French.
+--
+-- The `+` keeps the rowids out of FTS5's hands. Given them, it opens the whole
+-- search again for every line: 370 ms for 90 lines of a common word over 100
+-- hours of transcript, against 7 ms for reading through the matches once.
+highlightSegments:
+SELECT
+  segment_search.rowid AS id,
+  highlight(segment_search, 0, char(2), char(3)) AS marked
+FROM segment_search
+WHERE segment_search MATCH :query
+  AND +segment_search.rowid IN :ids;
+
+-- A recording has at most a handful of notes, so these come whole. A note
+-- about the archive rather than one recording is not in any of them.
+findRecordingNotes:
+SELECT
+  n.id,
+  n.recording_id AS recording_id,
+  n.title,
+  n.kind,
+  highlight(note_search, 0, char(2), char(3)) AS marked,
+  bm25(note_search) AS score
+FROM note_search
+  JOIN notes n ON n.id = note_search.rowid
+  JOIN recordings r ON r.id = n.recording_id
+WHERE note_search MATCH :query
+  AND n.kind <> 'cleanup'
+  AND r.deleted_at IS NULL
+ORDER BY score;
+
+searchWiki:
+SELECT
+  w.id,
+  w.kind,
+  w.canonical_name,
+  w.slug,
+  w.summary,
+  snippet(wiki_search, 0, '«', '»', '…', 24) AS snip,
+  bm25(wiki_search) AS score
+FROM wiki_search
+  JOIN wiki_entries w ON w.id = wiki_search.rowid
+WHERE wiki_search MATCH :query
+ORDER BY score
+LIMIT :limit;
+
+-- Entries reachable by one of their other names. Folded into the `search`
+-- tool's wiki hits, deduped by entry id keeping the better rank, so a person
+-- found as "M.O." and as "Maya Okonkwo" is one result rather than two.
+--
+-- No `snippet()`: the matched text is the alias itself and the caller already
+-- has it, so asking FTS5 to excerpt a two-word column would spend a read to
+-- return what it was handed.
+searchWikiAliases:
+SELECT
+  w.id,
+  w.kind,
+  w.canonical_name,
+  w.slug,
+  w.summary,
+  a.alias,
+  bm25(alias_search) AS score
+FROM alias_search
+  JOIN wiki_aliases a ON a.id = alias_search.rowid
+  JOIN wiki_entries w ON w.id = a.entry_id
+WHERE alias_search MATCH :query
+ORDER BY score
+LIMIT :limit;
+
+-- How far an entry has fallen behind the archive, as a number rather than a
+-- guess. `sourceWatermark` is the newest recording folded into the entry's
+-- prose, so anything above it mentioning the entry's names is genuinely new —
+-- which is what the Index screen's "3 new mentions since this was written"
+-- says. Counts distinct recordings, not segments: a name said nine times in
+-- one meeting is one new thing to know, not nine.
+--
+-- Deliberately no model in this path. It is the only staleness signal the
+-- 4 GB tier can produce, and it runs in milliseconds.
+countNewMentions:
+SELECT count(DISTINCT s.recording_id) AS c
+FROM segment_search
+  JOIN transcript_segments s ON s.id = segment_search.rowid
+  JOIN recordings r ON r.id = s.recording_id
+WHERE segment_search MATCH :query
+  AND r.deleted_at IS NULL
+  AND r.id > :since;
+
+-- The `grep` prefilter. The regex's literal atoms narrow the corpus to a
+-- bounded candidate set; the real pattern then runs in Dart over these rows.
+-- Ordered by position rather than rank because grep assembles ±2 lines of
+-- context and needs neighbours to arrive adjacent.
+grepCandidates:
+SELECT
+  s.id,
+  s.recording_id,
+  s.idx,
+  s.start_ms,
+  s.raw_text,
+  s.cleaned_text,
+  r.title,
+  r.started_at
+FROM segment_search
+  JOIN transcript_segments s ON s.id = segment_search.rowid
+  JOIN recordings r ON r.id = s.recording_id
+WHERE segment_search MATCH :query
+  AND r.deleted_at IS NULL
+ORDER BY s.recording_id, s.idx
+LIMIT :limit;
+
+-- The fallback for a pattern with no extractable literal — `\d{4}`, `[A-Z]{2,}`.
+-- Without it those patterns produce an empty MATCH query, zero candidates, and
+-- a confident "no matches" for a regex that would have hit. Bounded by :limit
+-- for the same reason grep has a timeout at all.
+grepScanAll:
+SELECT
+  s.id,
+  s.recording_id,
+  s.idx,
+  s.start_ms,
+  s.raw_text,
+  s.cleaned_text,
+  r.title,
+  r.started_at
+FROM transcript_segments s
+  JOIN recordings r ON r.id = s.recording_id
+WHERE r.deleted_at IS NULL
+ORDER BY s.recording_id, s.idx
+LIMIT :limit;
+
+-- Context for one grep hit: the ±2 neighbouring segments of the same recording.
+grepContext:
+SELECT s.id, s.idx, s.start_ms, s.raw_text, s.cleaned_text
+FROM transcript_segments s
+WHERE s.recording_id = :recordingId
+  AND s.idx BETWEEN :fromIdx AND :toIdx
+ORDER BY s.idx;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The light palette of lib/app/theme/tokens.dart, for what Android draws
+         outside the app. test/app/theme/native_colors_test.dart holds them equal. -->
+    <color name="minute_void">#F1F4F6</color>
+    <color name="minute_panel">#FFFFFF</color>
+    <color name="minute_ridge">#E7ECEF</color>
+    <color name="minute_text">#0D1114</color>
+    <color name="minute_bright">#0D1114</color>
+    <color name="minute_on_bright">#FFFFFF</color>
+    <color name="minute_live">#00794A</color>
+</resources>

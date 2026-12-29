@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget in Android 11's picker, which cannot show a layout. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="72dp" android:height="72dp" android:gravity="center">
+        <shape>
+            <solid android:color="@color/minute_panel" />
+            <corners android:radius="@dimen/record_widget_radius" />
+        </shape>
+    </item>
+    <item
+        android:width="20dp"
+        android:height="20dp"
+        android:drawable="@drawable/record_mark"
+        android:gravity="center" />
+</layer-list>

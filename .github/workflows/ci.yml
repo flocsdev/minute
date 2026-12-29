@@ -1,0 +1,71 @@
+# The checks `docs/eng/07-testing.md` asks for on every change: analysis, the
+# tests, and that the committed generated files are current.
+#
+# The apps are not built here. They are built and uploaded to the stores from
+# the maintainer's machine, and anything about audio or models needs a physical
+# device (README, "Running it").
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # A dependency can break without a commit here. `drift_dev` and
+  # `json_serializable` resolve against an analyzer this repo does not control,
+  # and a weekly run turns that into a notification.
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No secrets or private files
+        # First, because it needs nothing installed and matters most. The hooks
+        # in tool/githooks run the same check, and can be skipped or never set.
+        run: tool/check_no_secrets.sh --tree
+
+      - name: The secrets check still refuses what it should
+        run: tool/check_no_secrets_test.sh
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+
+      - run: flutter pub get
+
+      - name: Analyze
+        # Warnings and errors fail the run. The repository still carries lint
+        # notes at the `info` level, so those are reported and do not fail it.
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        # Throughput tests are left out: a shared runner cannot answer them.
+        # They run in every local `flutter test`.
+        run: flutter test --exclude-tags speed
+
+      - name: Generated files are committed and current
+        # `*.g.dart`, `*.drift.dart` and `drift_schemas/*.json` are in git so a
+        # broken generator never blocks a build. That only holds if they match
+        # what the generator would produce today.
+        run: |
+          dart run build_runner build
+          if ! git diff --quiet; then
+            echo "::error::Generated files are stale. Run 'dart run build_runner build' and commit."
+            git diff --stat
+            exit 1
+          fi

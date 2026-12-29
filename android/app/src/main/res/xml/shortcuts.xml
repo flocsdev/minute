@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To RecordActivity and never to MainActivity: the launcher clears the task a
+         static shortcut opens into, and a recording under way would go with it. -->
+    <shortcut
+        android:shortcutId="record"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_record"
+        android:shortcutShortLabel="@string/record"
+        android:shortcutLongLabel="@string/shortcut_record_long">
+        <intent
+            android:action="dev.flocs.minute.action.RECORD"
+            android:targetPackage="dev.flocs.minute"
+            android:targetClass="dev.flocs.minute.RecordActivity" />
+    </shortcut>
+</shortcuts>

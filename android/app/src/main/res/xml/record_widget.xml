@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One cell, and two when it is pulled wider. No updatePeriodMillis: it changes
+     when the recorder does. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_about"
+    android:initialLayout="@layout/record_widget"
+    android:maxResizeHeight="120dp"
+    android:minHeight="40dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="40dp"
+    android:minWidth="40dp"
+    android:previewImage="@drawable/record_widget_preview"
+    android:previewLayout="@layout/record_widget"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="1"
+    android:targetCellWidth="1"
+    android:widgetCategory="home_screen"
+    tools:targetApi="31" />

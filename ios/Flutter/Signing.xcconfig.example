@@ -1,0 +1,3 @@
+// Copy this file to Signing.xcconfig, beside it, and put your own Apple team ID in.
+// Debug and Release include that copy when it exists, and git ignores it.
+DEVELOPMENT_TEAM = YOUR_TEAM_ID

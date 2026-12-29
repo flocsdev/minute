@@ -1,0 +1,49 @@
+# Strict by intent. Every entry below is here for a stated reason — see
+# docs/eng/01-toolchain.md §7 before relaxing any of them.
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+  errors:
+    # A const widget is built once and never rebuilt. This is the highest-leverage
+    # performance change available in Flutter, and as a warning it gets ignored.
+    prefer_const_constructors: error
+    # A dropped Future is a dropped error path. This codebase runs long audio
+    # streams, isolate ports and LLM token streams; silence is not an option.
+    unawaited_futures: error
+    avoid_dynamic_calls: error
+
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.drift.dart"
+    - build/**
+    - android/**
+    - ios/**
+    - macos/**
+    - linux/**
+    - windows/**
+    - web/**
+
+linter:
+  # sort_pub_dependencies is deliberately NOT enabled. pubspec.yaml groups
+  # dependencies by role with the rationale for each group inline, which is more
+  # useful to a reader than alphabetical order.
+  rules:
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - avoid_slow_async_io
+    # Long-lived streams are everywhere here. Every one we open must be closed.
+    - cancel_subscriptions
+    - close_sinks
+    - prefer_const_constructors
+    - prefer_const_constructors_in_immutables
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - prefer_final_locals
+    - unawaited_futures
+    - use_super_parameters

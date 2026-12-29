@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- `bodyStrong` as near as a launcher can set it: it cannot be relied on to
+         load the app's own font. -->
+    <style name="RecordWidgetWord">
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/minute_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <!-- One cell is narrower than "Recording" on some launchers, so the word gives
+         way rather than being cut. -->
+    <style name="RecordWidgetWord.Compact">
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+    </style>
+</resources>

@@ -1,0 +1,114 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+.claude/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# ---------------------------------------------------------------------------
+# Minute
+# ---------------------------------------------------------------------------
+
+# Model files. Downloaded at runtime, verified by size + SHA-256, never in git.
+# See docs/eng/03-ml-stack.md §3.
+*.gguf
+*.onnx
+*.task
+*.litertlm
+/assets/models/
+
+# Font binaries are vendored deliberately — see assets/fonts/README.md. If you
+# add them, DO commit them; the app must not fetch fonts at runtime.
+
+# User data. Recordings, transcripts and the database must never be committed.
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.wav
+*.m4a
+*.opus
+/test/fixtures/audio/
+
+# iOS
+/ios/Flutter/ephemeral/
+/ios/Runner/GeneratedPluginRegistrant.*
+# Whoever builds it signs it: see Signing.xcconfig.example.
+/ios/Flutter/Signing.xcconfig
+
+# Android
+/android/local.properties
+/android/key.properties
+/android/**/*.keystore
+/android/**/*.jks
+
+# Signing and secrets. The names people give a keystore cannot all be listed
+# here, so tool/check_no_secrets.sh also recognises one by its content.
+/signing_keys_android/
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# Store listing texts and images, kept on the maintainer's machine.
+/docs/store/
+
+# Generated Dart code IS committed on purpose — a broken generator must never be
+# able to block a build. See docs/eng/01-toolchain.md §2. Do not add *.g.dart or
+# *.drift.dart here.
+
+# Leftovers from tool/fetch_native_libs.sh, removed when llama_cpp_dart
+# 0.9.0-dev.12 started bundling its own binaries. Still ignored so an old
+# clone cannot commit 21 MB of stale llama.cpp by accident.
+/.native_cache/
+/android/app/libs/llama-cpp-dart.aar
+/ios/llama_cpp_native/llama.xcframework/
