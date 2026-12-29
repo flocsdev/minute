@@ -84,6 +84,7 @@ import '../features/backup/backup_fakes.dart';
 import '../features/settings/settings_fixtures.dart';
 import '../support/app_lock.dart';
 import '../support/ask.dart';
+import '../support/fake_browser.dart';
 import '../support/fake_model_server.dart';
 import '../support/index.dart';
 import '../support/render_screen.dart';
@@ -1365,7 +1366,33 @@ void main() {
         'settings',
         const SettingsScreen(),
         overrides: _app(),
-        height: 1460,
+        height: 1680,
+      );
+      // The end of the page, where the last row leaves the app. More than one
+      // drag: the list learns how long it is as it builds.
+      Future<void> toTheEnd(WidgetTester tester) async {
+        for (var i = 0; i < 3; i++) {
+          await tester.drag(find.byType(ListView), const Offset(0, -4000));
+          await tester.pump();
+        }
+      }
+
+      screen(
+        'settings-support-unopened',
+        const SettingsScreen(),
+        overrides: _app(),
+        act: (tester) async {
+          FakeBrowser.install().answer = () => false;
+          await toTheEnd(tester);
+          await tester.tap(find.text('Buy me a coffee'));
+        },
+      );
+      screen(
+        'settings-support-2x',
+        const SettingsScreen(),
+        overrides: _app(),
+        textScale: 2,
+        act: toTheEnd,
       );
       screen(
         'settings-shape-sheet',

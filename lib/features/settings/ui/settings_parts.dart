@@ -20,7 +20,8 @@
 /// - a **model** row is two lines and leads with the model's name
 ///   (`ModelPickerRow`, in `model_picker.dart`);
 /// - a [ModeRow] is one line, grey question, bright answer;
-/// - a [SettingsNavRow] is one line, bright label, grey summary.
+/// - a [SettingsNavRow] is one line, bright label, grey summary. A
+///   [SettingsLinkRow] is the same row when it opens the browser instead.
 ///
 /// A [SwitchRow] is none of these: it is changed in place and leads nowhere.
 ///
@@ -43,6 +44,7 @@ import '../../../core/models/model_downloader.dart';
 import '../../../core/result.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/motion.dart';
+import '../../../shared/outside.dart';
 import '../../../shared/widgets/readings.dart';
 import '../../../shared/widgets/surfaces.dart';
 import '../model_state_line.dart';
@@ -184,6 +186,17 @@ class Chevron extends StatelessWidget {
   );
 }
 
+/// `↗`: the [Chevron] of a row that opens the browser, from the same face.
+class _LeavesApp extends StatelessWidget {
+  const _LeavesApp();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    '↗',
+    style: MinuteType.body.copyWith(color: MinuteTheme.colorsOf(context).mute),
+  );
+}
+
 /// A *when* or *where* question, and its current answer.
 ///
 /// Grey question, bright answer: the answer is what the user came to read, so
@@ -285,6 +298,58 @@ class SettingsNavRow extends StatelessWidget {
   final WidgetBuilder builder;
 
   @override
+  Widget build(BuildContext context) => _DoorRow(
+    label: label,
+    answer: answer,
+    mark: const Chevron(),
+    semanticLabel: [label, ?answer].join(', '),
+    onTap: () =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: builder)),
+  );
+}
+
+/// A [SettingsNavRow] whose door leads out of the app, to [page] in the user's
+/// browser. The mark says so before the tap does.
+class SettingsLinkRow extends StatelessWidget {
+  const SettingsLinkRow({
+    required this.label,
+    required this.answer,
+    required this.page,
+    super.key,
+  });
+
+  final String label;
+  final String answer;
+  final Uri page;
+
+  @override
+  Widget build(BuildContext context) => _DoorRow(
+    label: label,
+    answer: answer,
+    mark: const _LeavesApp(),
+    semanticLabel: '$label, $answer, opens in your browser',
+    onTap: () => unawaited(openInBrowser(context, page)),
+  );
+}
+
+/// What the two rows that lead somewhere share: bright label, grey summary, and
+/// a [mark] for where the door goes.
+class _DoorRow extends StatelessWidget {
+  const _DoorRow({
+    required this.label,
+    required this.answer,
+    required this.mark,
+    required this.semanticLabel,
+    required this.onTap,
+  });
+
+  final String label;
+  final String? answer;
+  final Widget mark;
+  final String semanticLabel;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) {
     final colors = MinuteTheme.colorsOf(context);
     final labelStyle = MinuteType.body.copyWith(color: colors.text);
@@ -292,9 +357,8 @@ class SettingsNavRow extends StatelessWidget {
     final answer = this.answer;
 
     return Pressable(
-      onTap: () =>
-          Navigator.of(context).push(MaterialPageRoute<void>(builder: builder)),
-      semanticLabel: [label, ?answer].join(', '),
+      onTap: onTap,
+      semanticLabel: semanticLabel,
       child: Container(
         constraints: const BoxConstraints(minHeight: MinuteMetrics.touchTarget),
         padding: settingsRowPadding,
@@ -305,7 +369,7 @@ class SettingsNavRow extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: Text(label, style: labelStyle)),
-                      const Chevron(),
+                      mark,
                     ],
                   ),
                   if (answer != null) ...[
@@ -326,7 +390,7 @@ class SettingsNavRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: MinuteSpace.xs),
-                  const Chevron(),
+                  mark,
                 ],
               ),
       ),
