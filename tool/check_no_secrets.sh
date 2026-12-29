@@ -17,7 +17,7 @@
 # is read commit by commit because a key added in one commit and deleted in the
 # next is still in the history that gets pushed.
 #
-# Two checks need values this repository must not contain. They are read when
+# Some checks need values this repository must not contain. They are read when
 # the script runs, are never printed, and do nothing where the file is missing:
 #   ios/Flutter/Signing.xcconfig   the Apple team ID
 #   .git/info/private-strings      anything else of yours that must not appear:
@@ -26,9 +26,11 @@
 #                                  starts with # is a comment. Six characters
 #                                  or more: a shorter one turns up in a binary
 #                                  by chance.
+#   ~/.config/git/private-strings  the same, for every repository on this
+#                                  machine (or under $XDG_CONFIG_HOME)
 #
 # A false alarm in a text file is silenced by `secret-scan:allow` on the same
-# line, with the reason beside it. It does not silence the two private checks,
+# line, with the reason beside it. It does not silence these private checks,
 # and there is no marker for a binary.
 #
 # Binary files are searched for the same strings as text. A zip (also .aar,
@@ -67,6 +69,7 @@ else
 fi
 private_strings="$(git rev-parse --git-path info/private-strings)"
 [[ $private_strings == /* ]] || private_strings="$PWD/$private_strings"
+global_private_strings="${XDG_CONFIG_HOME:-${HOME:-}/.config}/git/private-strings"
 
 paths="$work/paths"       # what to check, NUL-separated
 files="$work/files"       # their content; an archive a.zip is unpacked in a.zip!
@@ -335,15 +338,15 @@ check_team_id() {
   check_private "the Apple team ID" "$team"
 }
 
-check_private_strings() {
+check_private_list() { # file, what to call an entry
   local value number=0
-  [ -f "$private_strings" ] || return 0
+  [ -f "$1" ] || return 0
   while IFS= read -r value || [ -n "$value" ]; do
     number=$((number + 1))
     value="${value%$'\r'}"
     [[ -z $value || $value == \#* ]] && continue
-    check_private "private string #$number" "$value"
-  done <"$private_strings"
+    check_private "$2 #$number" "$value"
+  done <"$1"
 }
 
 # --- What to check -----------------------------------------------------------
@@ -373,7 +376,8 @@ check_paths() {
   check_signing_passwords
   check_home_paths
   check_team_id
-  check_private_strings
+  check_private_list "$private_strings" "private string"
+  check_private_list "$global_private_strings" "private string (global list)"
 }
 
 check_staged() {

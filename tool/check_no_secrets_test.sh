@@ -10,9 +10,12 @@ tool="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/check-no-secrets-test.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
-# Nothing of the caller's git setup reaches the throwaway repository.
-unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+# Nothing of the caller's git setup reaches the throwaway repositories, and
+# nothing here can change it: the home folder and the global config are made up.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GUARD_SKIP
+export HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config"
+export GIT_CONFIG_GLOBAL="$HOME/.gitconfig" GIT_CONFIG_SYSTEM=/dev/null
+mkdir -p "$XDG_CONFIG_HOME/git"
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
 
@@ -188,6 +191,19 @@ mkdir -p ios/Flutter
 printf 'DEVELOPMENT_TEAM = YOUR_TEAM_ID\n' >ios/Flutter/Signing.xcconfig
 pass_line "the example's team ID, copied but not filled in" "YOUR_TEAM_ID"
 rm ios/Flutter/Signing.xcconfig .git/info/private-strings
+global_list="$XDG_CONFIG_HOME/git/private-strings"
+printf '# mine\n%s\n' "$private" >"$global_list"
+refuse_line "a string in the global list" "contains private string (global list) #2" "by $private"
+check=(tool/check_no_secrets.sh --rules universal --staged)
+refuse_line "the same with the universal rules" "contains private string (global list) #2" "by $private"
+if grep -q "$private" "$work/output"; then
+  echo "FAILED  a string in the global list was printed"
+  failed=1
+else
+  ok "no string in the global list is printed"
+fi
+check=(tool/check_no_secrets.sh --staged)
+rm "$global_list"
 
 echo "--- binaries and archives"
 # Stages what is in $work/pack as an archive, then empties the folder.
