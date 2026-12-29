@@ -68,6 +68,7 @@ import 'settings_parts.dart';
 import 'spoken_language_row.dart';
 import 'storage_screen.dart';
 import 'summary_shape_row.dart';
+import 'support_row.dart';
 import 'tidy_voices_row.dart';
 import 'voices_row.dart';
 
@@ -231,6 +232,7 @@ class SettingsScreen extends ConsumerWidget {
             answer: 'Apache 2.0, open source',
             builder: (_) => const LicencesScreen(),
           ),
+          const SupportRow(),
         ],
       ),
     ];

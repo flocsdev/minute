@@ -124,6 +124,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   crypto: ^3.0.6              # SHA-256 model verification
   share_plus: ^13.3.1         # export only; >=13 because of win32, see pubspec.yaml
+  url_launcher: ^6.3.3        # one page, in the user's own browser
   cryptography: ^2.9.0        # backups only; pure Dart
   collection: ^1.19.0
   intl: ^0.20.0

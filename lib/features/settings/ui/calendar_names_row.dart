@@ -23,7 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/tokens.dart';
-import '../../../shared/system_settings.dart';
+import '../../../shared/outside.dart';
 import '../../../shared/widgets/surfaces.dart';
 import '../../calendar/calendar_names_controller.dart';
 import '../../calendar/calendar_port.dart';
