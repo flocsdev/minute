@@ -9,12 +9,11 @@ summarized on your phone.
 
 ## Get it
 
-Minute is not in the stores yet. When it is:
+<a href="https://play.google.com/store/apps/details?id=dev.flocs.minute"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="72"></a>
 
-- **Android** (11 or later): [Google Play](https://play.google.com/store/apps/details?id=dev.flocs.minute)
-- **iPhone and iPad** (iOS 16 or later): App Store, link to follow
-
-Until then, build it from source as described under [Running it](#running-it).
+- **Android** (11 or later): on [Google Play](https://play.google.com/store/apps/details?id=dev.flocs.minute).
+- **iPhone and iPad** (iOS 16 or later): not in the App Store yet. Until it is, build it from source
+  as described under [Running it](#running-it).
 
 ## What it does
 
