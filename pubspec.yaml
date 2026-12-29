@@ -2,7 +2,7 @@ name: minute
 description: "Record a conversation. Keep it, on your phone."
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   # A floor, not a pin. It was once held below 3.13 because the analyzer that

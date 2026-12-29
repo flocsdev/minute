@@ -30,7 +30,7 @@ const String backupExtension = '.minutebackup';
 
 /// Written into every backup, for whoever has to explain an old one. Held equal
 /// to the pubspec by a test.
-const String minuteVersion = '0.1.0';
+const String minuteVersion = '1.0.0';
 
 /// `Minute backup 2026-12-27.minutebackup`.
 String backupFileName(DateTime made) {
