@@ -2,12 +2,16 @@
 # Fails when a file that must stay private is about to leave this machine:
 # signing keys, API keys, recordings, databases, model files, personal details.
 #
-# Usage: tool/check_no_secrets.sh [<mode>]
+# Usage: tool/check_no_secrets.sh [--rules <set>] [<mode>]
 #   --staged            what the next commit holds; the default
 #   --tree [<rev>]      every file at <rev> (HEAD)
 #   --range <rev-list>… what each commit in the range adds or changes
 #   --push <remote>     the range a push sends, from what git tells a pre-push
 #                       hook on stdin
+#   --rules project     every rule here; the default
+#   --rules universal   only what is wrong in any repository: not the rules on
+#                       audio, databases, model files, docs/store and size,
+#                       which are Minute's own
 #
 # The hooks in tool/githooks run --staged and --push, CI runs --tree. A range
 # is read commit by commit because a key added in one commit and deleted in the
@@ -77,6 +81,22 @@ report() { # path below $files, reason
   printf '%s: %s%s\n' "${1/!\//!}" "$2" "${commit:+ (commit $commit)}" >>"$findings"
 }
 
+# --- Rule sets ---------------------------------------------------------------
+
+# Names the checks that differ between the sets. Every other check is in both.
+use_rules() { # project or universal
+  name_checks="check_key_name"
+  file_checks=""
+  case "$1" in
+    universal) ;;
+    project)
+      name_checks+=" check_minute_name"
+      file_checks+=" check_size"
+      ;;
+    *) usage ;;
+  esac
+}
+
 # --- By name -----------------------------------------------------------------
 
 # No file tracked today matches a rule here, so there is no list of exceptions.
@@ -84,11 +104,19 @@ report() { # path below $files, reason
 # native/android/*.aar is a library, and the *.f16 vectors under
 # test/support/agent_eval were computed from invented recordings.
 check_name() { # path below $files
-  local path="$1" inside="${1#*!/}" name="${1##*/}"
+  local check
   shopt -s nocasematch
+  for check in $name_checks; do
+    "$check" "$1" "${1#*!/}" "${1##*/}"
+  done
+  shopt -u nocasematch
+}
+
+# Private in any repository.
+check_key_name() { # path below $files, path inside its archive, file name
+  local path="$1" inside="$2" name="$3"
   case "$inside" in
     signing_keys_android/*) report "$path" "is in the signing keys folder" ;;
-    docs/store/*) report "$path" "is a local store listing file" ;;
   esac
   case "$name" in
     *.jks | *.keystore | *.p12 | *.pfx | *.pem | *.key)
@@ -99,6 +127,16 @@ check_name() { # path below $files
     Signing.xcconfig) report "$path" "holds the Apple team ID" ;;
     .env.example) ;;
     .env*) report "$path" "is an environment file" ;;
+  esac
+}
+
+# Fine elsewhere, but never in Minute.
+check_minute_name() { # as check_key_name
+  local path="$1" inside="$2" name="$3"
+  case "$inside" in
+    docs/store/*) report "$path" "is a local store listing file" ;;
+  esac
+  case "$name" in
     *.sqlite | *.sqlite3 | *.db | *-wal | *-shm)
       report "$path" "is a database, which may be somebody's archive" ;;
     *.wav | *.m4a | *.mp3 | *.ogg | *.opus | *.flac | *.aac)
@@ -106,7 +144,6 @@ check_name() { # path below $files
     *.onnx | *.gguf | *.litertlm | *.tflite | *.task | *.safetensors)
       report "$path" "is a model file; the app downloads those" ;;
   esac
-  shopt -u nocasematch
 }
 
 # --- By first bytes ----------------------------------------------------------
@@ -313,7 +350,7 @@ check_private_strings() {
 
 # Checks the files named in $paths, with their content from the current index.
 check_paths() {
-  local path
+  local path check
   rm -rf "$files"
   mkdir "$files"
   # Symlinks become plain files that hold their target, so they are read too.
@@ -327,7 +364,9 @@ check_paths() {
     fi
     check_name "$path"
     check_header "$path"
-    check_size "$path"
+    for check in $file_checks; do
+      "$check" "$path"
+    done
     check_members "$path"
   done <"$paths"
   check_tokens
@@ -383,11 +422,18 @@ check_push() { # remote
 }
 
 usage() {
-  echo "usage: $0" \
+  echo "usage: $0 [--rules project | universal]" \
     "[--staged | --tree [<rev>] | --range <rev-list arguments> | --push <remote>]" >&2
   exit 2
 }
 
+rules=project
+if [ "${1:-}" = --rules ]; then
+  [ $# -ge 2 ] || usage
+  rules="$2"
+  shift 2
+fi
+use_rules "$rules"
 mode="${1:---staged}"
 [ $# -eq 0 ] || shift
 case "$mode" in

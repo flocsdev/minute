@@ -273,6 +273,48 @@ refused "a key that is staged and already gone from disk" \
   "notes.txt: contains an Anthropic API key, line 1" "${check[@]}"
 clear_stage
 
+echo "--- the universal rules"
+universal=(tool/check_no_secrets.sh --rules universal --staged)
+for path in meeting.wav minute.sqlite gemma.litertlm docs/store/title.txt; do
+  echo x | stage "$path"
+done
+head -c $((5 * 1024 * 1024 + 1)) /dev/zero | stage big.bin
+passes "audio, a database, a model, a store text and a large file" "${universal[@]}"
+clear_stage
+while read -r path reason; do
+  echo x | stage "$path"
+  refused "$path" "$path: $reason" "${universal[@]}"
+  clear_stage
+done <<'NAMES'
+upload.jks is a keystore, certificate or key by its name
+android/key.properties holds the Android signing passwords
+signing_keys_android/readme.txt is in the signing keys folder
+.env is an environment file
+NAMES
+printf '\xfe\xed\xfe\xed\x00\x00\x00\x02' | stage upload
+refused "a keystore by its content" "upload: $keystore" "${universal[@]}"
+clear_stage
+echo "sk-ant-""$(fake 40 a) $home" | stage notes.txt
+"${universal[@]}" >"$work/output" 2>&1 || true
+if [ "$(grep -c '^  notes.txt: contains' "$work/output")" -eq 2 ]; then
+  ok "refused: a token and a home path"
+else
+  fail "should be refused: a token and a home path"
+fi
+clear_stage
+mkdir "$work/pack/android"
+echo x >"$work/pack/android/key.properties"
+echo x >"$work/pack/meeting.wav"
+stage_archive project.zip
+refused "a zip with key.properties, but not for its audio" \
+  "project.zip!android/key.properties: holds the Android signing passwords" "${universal[@]}"
+clear_stage
+if tool/check_no_secrets.sh --rules other >"$work/output" 2>&1; then
+  fail "should be refused: an unknown rule set"
+else
+  ok "refused: an unknown rule set"
+fi
+
 echo "--- hooks"
 git init -q --bare "$work/remote"
 git remote add origin "$work/remote"
