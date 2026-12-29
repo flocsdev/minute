@@ -189,6 +189,14 @@ has not been run (plan §6.2).
 
 ---
 
+## Next
+
+- **Forget this voice.** A named voice can be renamed and merged, but not deleted: its profile stays
+  on the phone until the app's data is cleared. People should be able to remove one person's voice
+  and keep the rest of the archive. Its lines keep their text and lose their name.
+
+---
+
 ## Sequencing notes
 
 **What the ordering protects.** Phases 1 and 2 answer "can this app exist on a phone at all"; 3 and
