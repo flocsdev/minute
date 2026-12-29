@@ -4,9 +4,10 @@
 # that name.
 #
 # Before a commit and before a push it runs the guard, check_no_secrets.sh, and
-# refuses what the guard refuses. A repository that has a guard of its own at
-# tool/check_no_secrets.sh is checked by that one, whose rules may be stricter.
-# That runs a script out of the repository, as its build and its tests do.
+# refuses what the guard refuses. A repository that has the guard itself, at
+# tool/check_no_secrets.sh, gets the project rules instead of the universal
+# ones. Its copy is never run: a commit in somebody else's clone would run
+# their code, and an empty script there would switch the guard off.
 # To skip the guard once, for a false alarm:
 #
 #   GUARD_SKIP=1 git commit …
@@ -18,15 +19,14 @@ set -euo pipefail
 hook="${0##*/}"
 
 run_guard() { # mode and its arguments
-  local guard=("$(dirname "$(dirname "$0")")/check_no_secrets.sh" --rules universal)
+  local guard rules=universal
   if [ "${GUARD_SKIP:-}" = 1 ]; then
     echo "GUARD_SKIP=1: nothing was checked for secrets." >&2
     return
   fi
-  if [ -x tool/check_no_secrets.sh ]; then
-    guard=(tool/check_no_secrets.sh)
-  fi
-  if ! "${guard[@]}" "$@"; then
+  guard="$(dirname "$(dirname "$0")")/check_no_secrets.sh"
+  if [ -e tool/check_no_secrets.sh ]; then rules=project; fi
+  if ! "$guard" --rules "$rules" "$@"; then
     echo "To go ahead anyway, once: GUARD_SKIP=1 git ${hook#pre-} …" >&2
     exit 1
   fi

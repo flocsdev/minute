@@ -533,7 +533,7 @@ git commit -qm "Add four"
 passes "a push into a checked-out branch" git push -q "$work/deployed" HEAD
 holds "git still updates that checkout" test -f "$work/deployed/four.txt"
 
-echo "--- a repository with a guard of its own"
+echo "--- a repository that has the guard itself"
 mkdir tool
 cp "$tool/check_no_secrets.sh" tool/
 git add tool
@@ -542,13 +542,15 @@ echo x | stage meeting.wav
 refused "a recording, by the project's rules" \
   "meeting.wav: is audio, which may be somebody's recording" git commit -qm "Add a recording"
 clear_stage
-printf '#!/bin/sh\ncat >/dev/null\necho "own guard: $*"\n' >tool/check_no_secrets.sh
-echo five | stage five.txt
-passes "a commit it allows" git commit -m "Add five"
-says "it was asked" "own guard: --staged"
-passes "a push it allows" git push origin HEAD:five
-says "it was asked" "own guard: --push origin"
-git checkout -q -- tool
+printf '#!/bin/sh\ntouch "%s"\nexit 0\n' "$work/repository-code-ran" | stage tool/check_no_secrets.sh
+passes "replacing that guard with an empty one" git commit -qm "Empty the guard"
+printf '\xfe\xed\xfe\xed\x00\x00\x00\x02' | stage upload-2
+refused "a keystore, whatever the repository's guard says" \
+  "upload-2: $keystore" git commit -qm "Add a keystore"
+git commit -qm "Add a keystore" --no-verify
+refused "a push of it" \
+  "upload-2: $keystore (commit $(git rev-parse HEAD | cut -c 1-9))" git push -q origin HEAD:five
+holds "the repository's guard never ran" test ! -e "$work/repository-code-ran"
 mkdir tool/githooks
 printf '#!/bin/sh\necho "local hooksPath"\n' >tool/githooks/pre-commit
 chmod +x tool/githooks/pre-commit
