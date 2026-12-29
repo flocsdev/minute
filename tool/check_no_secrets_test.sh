@@ -107,6 +107,8 @@ android/key.properties holds the Android signing passwords
 ios/Flutter/Signing.xcconfig holds the Apple team ID
 .env is an environment file
 .env.local is an environment file
+.env.defaults is an environment file
+.envrc.local is an environment file
 minute.sqlite is a database, which may be somebody's archive
 minute.sqlite-wal is a database, which may be somebody's archive
 minute.db is a database, which may be somebody's archive
@@ -115,10 +117,18 @@ gemma.litertlm is a model file; the app downloads those
 vad.onnx is a model file; the app downloads those
 NAMES
 echo x | refuse_file "a folder/é.m4a" "is audio, which may be somebody's recording"
-echo x | stage .env.example
-echo x | stage ios/Flutter/Signing.xcconfig.example
-passes "the .example files" "${check[@]}"
+for path in .env.example .env.sample .env.template .env.dist server/.envrc \
+  ios/Flutter/Signing.xcconfig.example; do
+  echo x | stage "$path"
+done
+passes "templates and an .envrc" "${check[@]}"
+passes "the same with the universal rules" tool/check_no_secrets.sh --rules universal --staged
 clear_stage
+for path in .env.sample .envrc; do
+  echo "KEY=sk-ant-""$(fake 40 a)" | stage "$path"
+  refused "a key in $path" "$path: contains an Anthropic API key, line 1" "${check[@]}"
+  clear_stage
+done
 
 echo "--- by content, whatever the name"
 keystore="is a keystore by its content"

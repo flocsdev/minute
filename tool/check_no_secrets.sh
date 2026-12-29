@@ -131,7 +131,10 @@ check_key_name() { # path below $files, path inside its archive, file name
       report "$path" "is an Apple provisioning profile" ;;
     key.properties) report "$path" "holds the Android signing passwords" ;;
     Signing.xcconfig) report "$path" "holds the Apple team ID" ;;
-    .env.example) ;;
+    # Templates, which hold no values, and direnv's script, which is meant to
+    # be committed. What they contain is still searched. .env.defaults is not
+    # here, because an app loads it: its values are real.
+    .env.example | .env.sample | .env.template | .env.dist | .envrc) ;;
     .env*) report "$path" "is an environment file" ;;
   esac
 }
