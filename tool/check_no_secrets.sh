@@ -403,8 +403,9 @@ check_range() { # rev-list arguments
     commit="${sha:0:9}"
     git read-tree "$sha"
     # -m compares a merge with each parent, --root the first commit with nothing.
+    # A file that differs from both parents is then named twice.
     git diff-tree -r -m --root --no-commit-id --name-only --no-renames \
-      --diff-filter=ACMT -z "$sha" >"$paths"
+      --diff-filter=ACMT -z "$sha" | sort -zu >"$paths"
     check_paths
   done <"$work/commits"
 }

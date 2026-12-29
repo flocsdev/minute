@@ -360,6 +360,20 @@ refused "one push of two branches, one of them clean" \
   git push -q origin HEAD~3:refs/heads/new HEAD:refs/heads/newer
 
 echo "--- repositories of other shapes"
+git init -q "$work/merged"
+cd "$work/merged"
+printf '1\n2\n3\n4\n5\n' >both.txt
+git add both.txt
+git commit -qm "Start"
+git branch side
+printf 'one\n2\n3\n4\n5\n' >both.txt
+git commit -qam "Change the top"
+git checkout -q side
+printf '1\n2\n3\n4\nfive\n' >both.txt
+git commit -qam "Change the bottom"
+git merge -q -m "Merge" - 2>"$work/output"
+passes "a merge of two changes to one file" "$tool/check_no_secrets.sh" --range HEAD
+cd "$work/repo"
 git init -q "$work/part"
 git -C "$work/part" commit -qm "Start" --allow-empty
 git clone -q "$work/part" part 2>/dev/null
