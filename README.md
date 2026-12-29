@@ -156,6 +156,11 @@ Minute is inspired by [**Ghost Pepper**](https://github.com/matthartman/ghost-pe
 dictation app by Matt Hartman. It is its own app, not a port. The algorithms that carried over are
 documented in [docs/eng/06-ported-logic.md](docs/eng/06-ported-logic.md).
 
+## Contributing
+
+Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says what to check first and what will
+not be merged; security problems go through [SECURITY.md](SECURITY.md).
+
 ## Support
 
 Minute is free, carries no ads and collects nothing. If it is useful to you, a coffee helps keep it
