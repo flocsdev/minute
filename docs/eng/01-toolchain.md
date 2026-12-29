@@ -86,7 +86,7 @@ types it from habit; it does nothing.
 name: minute
 description: "Record a conversation. Keep it, on your phone."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.12.0          # a floor, never a prerelease — see §1
